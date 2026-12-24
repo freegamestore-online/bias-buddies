@@ -37,7 +37,7 @@ export const STARS: Star[] = [
   { id: "straykids", name: "Stray Kids", fan: "theo", wiki: "Stray_Kids", photo: { file: "Stray Kids at the 40th Golden Disc Awards, January 10, 2026 (1).png", author: K, license: "CC BY 4.0" } },
   { id: "exo", name: "EXO", fan: "theo", wiki: "Exo", photo: { file: "Exo monster 160618 suwon.png", author: "mang2goon", license: "CC BY 3.0" } },
   { id: "shinee", name: "SHINee", fan: "theo", wiki: "Shinee", photo: { file: "Shinee for Marie Claire Magazine August Issue 2021 07.jpg", author: "Marie Claire Korea", license: "CC BY 3.0" } },
-  { id: "txt", name: "TOMORROW X TOGETHER", fan: "theo", wiki: "Tomorrow_X_Together", photo: { file: "Tomorrow X Together at a Dior event, April 18, 2025.png", author: K, license: "CC BY 3.0" } },
+  { id: "txt", name: "TOMORROW X TOGETHER", fan: "theo", wiki: "Tomorrow_X_Together", photo: { file: "Tomorrow X Together at a Dior event, April 18, 2025.png", author: K, license: "CC BY 3.0", focus: "50% 8%" } },
   { id: "ateez", name: "ATEEZ", fan: "theo", wiki: "Ateez", photo: { file: "ATEEZ in August 2024 (cropped).jpg", author: "pinkllamanade", license: "CC BY-SA 2.0" } },
   { id: "enhypen", name: "ENHYPEN", fan: "theo", wiki: "Enhypen", photo: { file: "Enhypen, June 2026.jpg", author: K, license: "CC BY 4.0" } },
 
@@ -66,7 +66,7 @@ export const wikiUrl = (title: string) => `https://en.wikipedia.org/wiki/${encod
 /** Commons file name → the file's own page, for the credits. */
 export const commonsPage = (file: string) =>
   `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(" ", "_"))}`;
-/** Commons' hot-link address, at a small size. The photos load from there. */
+/** Commons' address for the photo at a small size. The build copies it from there. */
 export const commonsImage = (file: string) =>
   `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=500`;
 

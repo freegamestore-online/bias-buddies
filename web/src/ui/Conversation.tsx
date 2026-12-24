@@ -144,8 +144,7 @@ function Bubble({ msg, tail, onPhoto }: { msg: Msg; tail: boolean; onPhoto: () =
   if (star) {
     return (
       <figure className="w-72 max-w-[82%] shrink-0 self-start overflow-hidden rounded-2xl rounded-bl-sm bg-paper">
-        {/* The whole photo, so nobody in a group is cut off. Only very tall ones are trimmed. */}
-        <StarPhoto star={star} onLoad={onPhoto} className="max-h-80 min-h-36 w-full" />
+        <StarPhoto star={star} whole onLoad={onPhoto} className="w-full" />
         <figcaption className="px-3 py-1.5">
           <span className="block text-sm font-bold">{star.name}</span>
           {star.photo && <span className="block text-[11px] leading-tight text-muted">{creditLine(star)}</span>}
