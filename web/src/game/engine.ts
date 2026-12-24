@@ -212,7 +212,10 @@ function freshChat(save: Save, slot: Slot, rng: Rng): Chat {
   }
   const star = save.deck.pop()!;
   const nick = save.mem.nick;
-  const text = nick && rng() < 0.6 ? L.fill(pick(rng, L.HELLO_AGAIN), nick) : pick(rng, L.HELLO);
+  // Not the greeting of a chat that is already in the inbox.
+  const used = new Set(SLOTS.filter((s) => s !== slot).map((s) => save.chats[s]?.log[0]?.text));
+  const other = (list: readonly string[]) => pick(rng, list.map((x) => L.fill(x, nick)).filter((x) => !used.has(x)));
+  const text = nick && rng() < 0.6 && L.HELLO_AGAIN.some((x) => !used.has(L.fill(x, nick))) ? other(L.HELLO_AGAIN) : other(L.HELLO);
   return {
     n: save.nextN++,
     star,

@@ -29,7 +29,7 @@ export const STARS: Star[] = [
   { id: "aespa", name: "aespa", scene: "kpop", wiki: "Aespa", photo: { file: "Aespa Love Your W 2025 1.jpg", author: "티비텐 TV10", license: "CC BY 3.0", focus: "70% 10%" } },
   { id: "ive", name: "IVE", scene: "kpop", wiki: "Ive_(group)", photo: { file: "Ive at the 40th Golden Disc Awards, January 10, 2026 (2).png", author: K, license: "CC BY 4.0" } },
   { id: "lesserafim", name: "LE SSERAFIM", scene: "kpop", wiki: "Le_Sserafim", photo: { file: "Le Sserafim at 2026 Golden Disc awards.png", author: "TV10", license: "CC BY 4.0" } },
-  { id: "iu", name: "IU", scene: "kpop", wiki: "IU_(entertainer)", photo: { file: "IU at the Estée Lauder launch event, 26 February 2026 (10).png", author: "티비텐", license: "CC BY 4.0", focus: "50% 15%" } },
+  { id: "iu", name: "IU", scene: "kpop", wiki: "IU_(entertainer)", photo: { file: "IU at the Estée Lauder launch event, 26 February 2026 (10).png", author: "티비텐", license: "CC BY 4.0", focus: "50% 30%" } },
   { id: "gg", name: "Girls' Generation", scene: "kpop", wiki: "Girls'_Generation", photo: { file: "220728 GG poleposition 266 (53595169645).jpg", author: "Spes Sublimitas", license: "CC BY-SA 2.0" } },
 
   { id: "bts", name: "BTS", scene: "kpop", wiki: "BTS", photo: { file: "BTS during a White House press conference May 31, 2022 (cropped).jpg", author: "The White House", license: "Public domain" } },

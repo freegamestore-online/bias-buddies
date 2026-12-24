@@ -25,13 +25,13 @@ export function GuessPicker({ wrong, onGuess, onGiveUp, onClose }: { wrong: stri
           </svg>
         </button>
       </div>
-      <div className="grid max-h-[38dvh] grid-cols-3 gap-2 overflow-y-auto p-0.5 wide:grid-cols-5 side:max-h-none side:grid-cols-2">
+      <div key={scene} className="grid max-h-[38dvh] grid-cols-3 gap-2 overflow-y-auto p-0.5 wide:grid-cols-5 side:max-h-none side:grid-cols-2">
         {starsOf(scene).map((s) => {
           const out = wrong.includes(s.id);
           return (
-            <button key={s.id} type="button" disabled={out} aria-pressed={star === s.id} onClick={() => setStar(s.id)} className={`overflow-hidden rounded-xl border-2 bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35 ${star === s.id ? "border-bubble" : "border-line"}`}>
+            <button key={s.id} type="button" aria-label={s.name} disabled={out} aria-pressed={star === s.id} onClick={() => setStar(s.id)} className={`overflow-hidden rounded-xl border-2 bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-35 ${star === s.id ? "border-bubble" : "border-line"}`}>
               <StarPhoto star={s} className="aspect-3/2 w-full" />
-              <span className={`block truncate px-1 py-1 text-xs font-semibold ${out ? "line-through" : ""}`}>{s.name}</span>
+              <span className={`block px-1 py-1 text-xs leading-tight font-semibold ${out ? "line-through" : ""}`}>{s.name}</span>
             </button>
           );
         })}
