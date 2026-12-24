@@ -1,4 +1,19 @@
-# template-game-grid
+# Bias Buddies
+
+A free chat game for [FreeGameStore](https://freegamestore.online). You message four made-up fans, Nari, Theo, Bex and Omar, about real K-pop and pop stars. Your replies choose where each chat goes, and the fans remember what you say.
+
+- No AI: every message is written in advance in `web/src/content`, and `web/src/game/engine.ts` picks what comes next.
+- No star speaks in the game. The fans are invented; the facts about stars were checked on Wikipedia in December 2026 and link to their source.
+- Photos load from Wikimedia Commons and keep their own licences. Authors and licences are in `web/src/content/stars.ts` and shown at the end of the scrapbook in the game.
+- `web/scripts/make-icons.mjs` draws the app icons at each build.
+
+```
+pnpm install
+cd web
+pnpm dev
+pnpm test
+pnpm build
+```
 
 ## Mobile viewport defaults
 

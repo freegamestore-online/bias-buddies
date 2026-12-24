@@ -11,7 +11,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2,wasm,json}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,ico,woff2,json}"],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         runtimeCaching: [
           {
@@ -37,11 +37,11 @@ export default defineConfig({
       manifest: {
         name: "Bias Buddies",
         short_name: "Bias Buddies",
-        description: "Bias Buddies — free forever",
+        description: "Chat with made-up fans about real K-pop and pop stars.",
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",
-        theme_color: "#2563eb",
+        theme_color: "#be185d",
         orientation: "any",
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },

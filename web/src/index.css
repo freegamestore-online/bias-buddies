@@ -15,8 +15,14 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-bubble: var(--bubble);
   --font-display: "Fraunces", serif;
 }
+
+/* A phone on its side: the replies sit beside the chat. */
+@custom-variant side (@media (max-height: 480px) and (min-width: 540px));
+/* Room for the chat list and the chat together. */
+@custom-variant wide (@media (min-width: 768px) and (min-height: 481px));
 
 /* Fonts loaded via <link> in index.html (Manrope + Fraunces from Google Fonts) */
 
@@ -36,7 +42,9 @@
   --danger: #dc2626;
 
   /* Accent */
-  --accent: #2563eb;
+  --accent: #be185d;
+  /* The player's own messages, with white text in both themes */
+  --bubble: #be185d;
 
   /* Fonts */
   font-family: "Manrope", system-ui, sans-serif;
@@ -55,6 +63,8 @@
     --success: #22c55e;
     --warning: #fbbf24;
     --danger: #ef4444;
+
+    --accent: #f472b6;
   }
 }
 
