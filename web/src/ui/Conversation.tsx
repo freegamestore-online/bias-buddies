@@ -1,27 +1,27 @@
 import { useGameSounds } from "@freegamestore/games";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { fanById } from "../content/fans";
-import { type FanId, starById, starsOf } from "../content/stars";
-import { LEVELS, levelOf, NICK_MAX } from "../game/engine";
-import type { ChatState, Msg } from "../game/types";
+import { starById } from "../content/stars";
+import { MAX_SCORE, NICK_MAX, scoreOf, titleOf } from "../game/engine";
+import type { Chat, Msg } from "../game/types";
 import { Avatar } from "./Avatar";
+import { GuessPicker } from "./GuessPicker";
 import { creditLine, StarPhoto } from "./StarPhoto";
 
 interface Props {
-  id: FanId;
-  chat: ChatState;
+  chat: Chat;
   onRead: (read: number) => void;
   onChoose: (index: number) => void;
   onNick: (nick: string) => void;
-  onStar: (star: string) => void;
+  onGuess: (star: string) => void;
+  onGiveUp: () => void;
   onBack: () => void;
 }
 
-/** How long the fan "types" a message. */
+/** How long the idol "types" a message. */
 export const typingTime = (msg: Msg) => (msg.from === "note" ? 350 : msg.photo ? 800 : Math.min(1900, 500 + (msg.text?.length ?? 0) * 14));
 
-export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBack }: Props) {
-  const fan = fanById.get(id)!;
+export function Conversation({ chat, onRead, onChoose, onNick, onGuess, onGiveUp, onBack }: Props) {
+  const [guessing, setGuessing] = useState(false);
   const sounds = useGameSounds();
   const scroller = useRef<HTMLDivElement>(null);
   const next = chat.log[chat.read];
@@ -29,7 +29,7 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
 
   function arrive() {
     if (!next) return;
-    if (next.from === "note") sounds.playLevelUp();
+    if (next.from === "note" && chat.status === "won") sounds.playLevelUp();
     else sounds.playDrop();
     onRead(chat.read + 1);
   }
@@ -47,7 +47,7 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
   useEffect(() => {
     const box = scroller.current;
     if (box) box.scrollTop = box.scrollHeight;
-  }, [chat.read, typing, id]);
+  }, [chat.read, typing, guessing]);
 
   /** A photo takes its real height once it has loaded, so keep the newest message in view. */
   function photoLoaded() {
@@ -56,39 +56,41 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
   }
 
   const seen = chat.log.slice(0, chat.read);
-  const level = levelOf(chat.hearts);
-  const goal = LEVELS[level + 1];
+  // The name stays hidden until the reveal has arrived in the chat, not just been sent.
+  const revealed = chat.status !== "open" && !typing;
+  const title = revealed ? titleOf(chat) : `Mystery idol ${chat.n}`;
+  const score = chat.status === "gaveup" ? 0 : scoreOf(chat);
 
   return (
-    <section aria-label={`Chat with ${fan.name}`} className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <section aria-label={`Chat with ${title}`} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="flex shrink-0 items-center gap-2 border-b border-line bg-paper px-2 py-1.5">
         <button type="button" onClick={onBack} aria-label="Back to chats" className="flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent wide:hidden">
           <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        <Avatar id={id} className="size-10" />
+        <Avatar n={chat.n} star={revealed ? chat.star : undefined} className="size-10" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate leading-tight font-bold">{fan.name}</h2>
-          <p className="truncate text-xs text-muted">{typing ? "typing..." : "Made-up fan, scripted chat"}</p>
+          <h2 className="truncate leading-tight font-bold">{title}</h2>
+          <p className="truncate text-xs text-muted">{typing ? "typing..." : "Guessing game, not the real star"}</p>
         </div>
-        <div className="shrink-0 pr-2 text-right text-xs">
-          <p className="font-semibold text-accent">{LEVELS[level]!.name}</p>
-          <p className="text-muted">♥ {goal ? `${chat.hearts}/${goal.at}` : chat.hearts}</p>
-        </div>
+        <p role="img" aria-label={`${score} of ${MAX_SCORE} stars`} className="shrink-0 pr-2 text-sm text-accent">
+          {"★".repeat(score)}
+          <span className="text-muted">{"☆".repeat(MAX_SCORE - score)}</span>
+        </p>
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col side:flex-row">
         {/* A tap anywhere on the chat brings the next message at once. */}
         <div ref={scroller} role="log" aria-label="Messages" tabIndex={0} onClick={arrive} className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto bg-panel px-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset">
           <p className="mx-auto mb-2 max-w-xs rounded-xl bg-paper px-3 py-2 text-center text-xs text-muted">
-            {fan.name} is an invented fan and this chat is written in advance. The facts about the stars are real.
+            This is a guessing game. The clues are true facts, written in advance as if the star was texting. No star is chatting here or has anything to do with the game.
           </p>
           {seen.map((msg, i) => (
             <Bubble key={msg.id} msg={msg} tail={seen[i + 1]?.from !== msg.from} onPhoto={photoLoaded} />
           ))}
           {typing && (
-            <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-paper px-4 py-3.5" aria-label={`${fan.name} is typing`}>
+            <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-paper px-4 py-3.5" aria-label="The mystery idol is typing">
               {["", "[animation-delay:150ms]", "[animation-delay:300ms]"].map((delay) => (
                 <span key={delay} className={`size-2 animate-bounce rounded-full bg-muted motion-reduce:animate-none ${delay}`} />
               ))}
@@ -103,15 +105,21 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
             </button>
           ) : chat.now.input === "nick" ? (
             <NickForm onNick={onNick} />
-          ) : chat.now.input === "star" ? (
-            <div className="grid max-h-[42dvh] grid-cols-3 gap-2 overflow-y-auto wide:grid-cols-5 side:max-h-none side:grid-cols-2">
-              {starsOf(id).map((star) => (
-                <button key={star.id} type="button" onClick={() => onStar(star.id)} className="overflow-hidden rounded-xl border border-line bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                  <StarPhoto star={star} className="aspect-3/2 w-full" />
-                  <span className="block truncate px-1 py-1 text-xs font-semibold">{star.name}</span>
-                </button>
-              ))}
-            </div>
+          ) : guessing ? (
+            <GuessPicker
+              wrong={chat.wrong}
+              onClose={() => setGuessing(false)}
+              onGuess={(star) => {
+                setGuessing(false);
+                if (star === chat.star) sounds.playScore();
+                else sounds.playError();
+                onGuess(star);
+              }}
+              onGiveUp={() => {
+                setGuessing(false);
+                onGiveUp();
+              }}
+            />
           ) : (
             <ul className="flex flex-col gap-1.5">
               {chat.now.choices?.map((choice, i) => (
@@ -119,10 +127,9 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
                   <button
                     type="button"
                     onClick={() => {
-                      if (choice.quiz === "right") sounds.playScore();
-                      else if (choice.quiz === "wrong") sounds.playError();
-                      else sounds.playMove();
-                      onChoose(i);
+                      sounds.playMove();
+                      if (choice.act.do === "guess") setGuessing(true);
+                      else onChoose(i);
                     }}
                     className="min-h-11 w-full rounded-2xl border-2 border-bubble bg-paper px-4 py-1.5 text-left font-semibold outline-none hover:bg-panel focus-visible:ring-2 focus-visible:ring-accent active:bg-panel"
                   >
@@ -130,6 +137,13 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
                   </button>
                 </li>
               ))}
+              {chat.status === "open" && chat.started && !chat.now.choices?.some((x) => x.act.do === "guess") && (
+                <li>
+                  <button type="button" onClick={() => setGuessing(true)} className="min-h-11 w-full rounded-2xl bg-bubble px-4 py-1.5 text-center font-bold text-white outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper">
+                    Guess who it is
+                  </button>
+                </li>
+              )}
             </ul>
           )}
         </div>
@@ -139,7 +153,7 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
 }
 
 function Bubble({ msg, tail, onPhoto }: { msg: Msg; tail: boolean; onPhoto: () => void }) {
-  if (msg.from === "note") return <p className="mx-auto my-1 rounded-full bg-paper px-3 py-1 text-xs font-bold text-accent">{msg.text}</p>;
+  if (msg.from === "note") return <p className="mx-auto my-1 max-w-xs rounded-2xl bg-paper px-3 py-1 text-center text-xs font-bold text-accent">{msg.text}</p>;
   const star = msg.photo ? starById.get(msg.photo) : undefined;
   if (star) {
     return (
@@ -154,16 +168,11 @@ function Bubble({ msg, tail, onPhoto }: { msg: Msg; tail: boolean; onPhoto: () =
   }
   const mine = msg.from === "me";
   return (
-    <div className={`max-w-[82%] ${mine ? "self-end" : "self-start"} ${msg.heart ? "mb-2.5" : ""} relative`}>
+    <div className={`max-w-[82%] ${mine ? "self-end" : "self-start"}`}>
       <p className={`rounded-2xl px-3.5 py-2 leading-snug break-words ${mine ? `bg-bubble text-white ${tail ? "rounded-br-sm" : ""}` : `bg-paper ${tail ? "rounded-bl-sm" : ""}`}`}>
+        {msg.clue && <span className="mb-0.5 block text-xs font-bold text-accent">Clue {msg.clue}</span>}
         {msg.text}
-        {msg.fact && <span className="mt-1 block text-xs font-bold text-accent">★ Added to your scrapbook</span>}
       </p>
-      {msg.heart && (
-        <span className="absolute right-2 -bottom-2.5 rounded-full border border-line bg-paper px-1.5 text-xs leading-5 text-accent" role="img" aria-label="Liked">
-          ♥
-        </span>
-      )}
     </div>
   );
 }

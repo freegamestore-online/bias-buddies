@@ -1,65 +1,71 @@
 import type { MemKey } from "../content/questions";
-import type { FanId } from "../content/stars";
 
-/** One line a fan sends. `fact` lines put the fact in the scrapbook. */
-export type Line = string | { photo: string } | { fact: string };
+export type Slot = "a" | "b" | "c" | "d";
+export type ProfileKey = "scene" | "kind" | "from" | "debut";
+export type Style = "tricky" | "fair" | "easy" | "surprise";
+export type Memory = Partial<Record<MemKey, string>>;
 
-/** Where the conversation goes when a choice has no scripted follow-up. */
-export type Go = "any" | "fact" | "quiz" | "answer" | "question" | "bye" | { fact: string };
+/** What a reply does. Plain data, so a chat can be saved at any point. */
+export type Act =
+  | { do: "hello"; back?: boolean }
+  | { do: "style"; style: Style }
+  | { do: "profile"; key: ProfileKey }
+  | { do: "clue"; easy?: boolean }
+  | { do: "back"; text: string; set?: Memory }
+  | { do: "real" }
+  | { do: "guess" }
+  | { do: "giveup" }
+  | { do: "next" };
 
 export interface Choice {
   say: string;
-  set?: Partial<Memory>;
-  hearts?: number;
-  quiz?: "right" | "wrong";
-  then?: Beat;
-  go?: Go;
+  act: Act;
 }
-
-/** Plain data, so a chat can be saved in the middle of a scene. */
-export interface Beat {
-  lines: Line[];
+/** What the player can do now. */
+export interface Turn {
   choices?: Choice[];
-  /** Ask for a typed nickname, or for a star from the fan's list. */
-  input?: "nick" | "star";
-  then?: Beat;
-  go?: Go;
+  /** Ask for a typed nickname. */
+  input?: "nick";
 }
-
-export type Memory = Partial<Record<MemKey, string>> & { group?: string };
 
 export interface Msg {
   id: number;
-  from: "fan" | "me" | "note";
+  from: "idol" | "me" | "note";
   text?: string;
+  /** The star's photo, only ever sent at the reveal. */
   photo?: string;
-  fact?: string;
-  heart?: boolean;
+  /** The number of the clue in this message. */
+  clue?: number;
 }
 
-export interface ChatState {
-  met: boolean;
+export interface Chat {
+  /** "Mystery idol 7". */
+  n: number;
+  star: string;
+  status: "open" | "won" | "gaveup";
   log: Msg[];
   /** How many of `log` the player has seen arrive. */
   read: number;
-  now: Beat;
-  hearts: number;
-  /** Scenes since the last goodbye. */
-  scenes: number;
-  /** Moments and "ask me" answers already used, so they don't repeat early. */
-  used: string[];
-  last: string;
-  star?: string;
-  fav?: string;
-  away?: boolean;
+  now: Turn;
+  style: Style;
+  /** True once the clues have started, so guessing makes sense. */
+  started: boolean;
+  /** Clue ids and profile questions already used. */
+  told: string[];
+  asked: string[];
+  wrong: string[];
+  /** Turns taken in other chats since the last one here. */
+  idle: number;
 }
 
 export interface Save {
-  v: 1;
+  v: 2;
   mem: Memory;
-  facts: string[];
-  quiz: { right: number; total: number };
-  turns: number;
+  /** Stars still to come, last one first. */
+  deck: string[];
+  /** Stars guessed right, with the best score out of five. */
+  found: Record<string, number>;
   nextId: number;
-  chats: Record<FanId, ChatState>;
+  nextN: number;
+  chats: Record<Slot, Chat>;
 }

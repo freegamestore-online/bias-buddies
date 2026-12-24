@@ -1,11 +1,11 @@
-/** Questions the fans ask about the player. Answers are remembered and come up again later. */
+/** Questions about the player. Answers are remembered and come up again in later chats. */
 export type MemKey = "nick" | "since" | "love" | "time" | "snack" | "pet" | "role" | "collect" | "mood" | "weather" | "concert";
 
 export interface Option {
   value: string;
   say: string;
   back: string;
-  /** How another fan, or a later chat, refers to it: "you ..." */
+  /** How a later message refers to it: "you ..." */
   recall: string;
 }
 export interface Question {
@@ -16,7 +16,7 @@ export interface Question {
 
 export const QUESTIONS: Question[] = [
   { key: "since", asks: ["So how long have you been into this music?", "Tell me your fan story. New here, or a veteran?"], options: [
-    { value: "new", say: "I'm pretty new", back: "Oh, you get to hear everything for the first time! I'm jealous.", recall: "you're new to all this" },
+    { value: "new", say: "I'm pretty new", back: "Then everything is a first listen. Lucky.", recall: "you're new to all this" },
     { value: "years", say: "A few years", back: "Long enough to have opinions. Good.", recall: "you've been a fan for a few years" },
     { value: "forever", say: "Forever, basically", back: "A veteran! You've seen things. Haircuts, mostly.", recall: "you've been a fan forever" },
   ] },
@@ -34,26 +34,26 @@ export const QUESTIONS: Question[] = [
   { key: "snack", asks: ["Very important: snacks. Sweet or salty?", "You're watching a concert at home. What's in the bowl?"], options: [
     { value: "sweet", say: "Something sweet", back: "Sugar for the encore. Smart.", recall: "you like sweet snacks" },
     { value: "salty", say: "Something salty", back: "Crunchy. As long as it's not during the ballad.", recall: "you like salty snacks" },
-    { value: "both", say: "Both, mixed", back: "Chaos in a bowl. I understand you better now.", recall: "you mix sweet and salty snacks" },
+    { value: "both", say: "Both, mixed", back: "Chaos in a bowl. Bold.", recall: "you mix sweet and salty snacks" },
   ] },
-  { key: "pet", asks: ["Cats or dogs? Or something with fins?", "If your lightstick turned into an animal, which one?"], options: [
+  { key: "pet", asks: ["Cats or dogs? Or something with fins?", "If a lightstick turned into an animal, which one?"], options: [
     { value: "cat", say: "Cat", back: "Independent, elegant, knocks things off tables.", recall: "you're a cat person" },
     { value: "dog", say: "Dog", back: "Loyal, loud, always happy to see you. A perfect fan.", recall: "you're a dog person" },
     { value: "fish", say: "Fish", back: "Calm and shiny. Excellent stage presence.", recall: "you're a fish person" },
   ] },
-  { key: "role", asks: ["We're starting a group. What's your job in it?", "Imagine you debut tomorrow. What do you do on stage?"], options: [
-    { value: "vocal", say: "Main vocal", back: "High note in the last chorus, please.", recall: "you'd be our main vocal" },
-    { value: "dancer", say: "Main dancer", back: "Centre for the dance break. Done.", recall: "you'd be our main dancer" },
-    { value: "rapper", say: "Main rapper", back: "Eight bars, no mercy.", recall: "you'd be our main rapper" },
-    { value: "producer", say: "I produce everything", back: "The quiet power behind the group. Got it.", recall: "you'd produce our whole album" },
+  { key: "role", asks: ["You're starting a group. What's your job in it?", "Imagine you debut tomorrow. What do you do on stage?"], options: [
+    { value: "vocal", say: "Main vocal", back: "High note in the last chorus, please.", recall: "you'd be a main vocal" },
+    { value: "dancer", say: "Main dancer", back: "Centre for the dance break. Done.", recall: "you'd be a main dancer" },
+    { value: "rapper", say: "Main rapper", back: "Eight bars, no mercy.", recall: "you'd be a main rapper" },
+    { value: "producer", say: "I produce everything", back: "The quiet power behind the group. Got it.", recall: "you'd produce the whole album" },
   ] },
   { key: "collect", asks: ["Do you collect anything?", "What does your shelf look like?"], options: [
-    { value: "cards", say: "Photocards", back: "Sleeves or no sleeves? Don't answer. I can't take bad news.", recall: "you collect photocards" },
+    { value: "cards", say: "Photocards", back: "Sleeves or no sleeves? The eternal question.", recall: "you collect photocards" },
     { value: "vinyl", say: "Records or CDs", back: "Music you can hold. Lovely.", recall: "you collect records" },
     { value: "nothing", say: "Nothing, just playlists", back: "No dust, no boxes. A free person.", recall: "you only collect playlists" },
   ] },
   { key: "mood", asks: ["What kind of song fits you today?", "How's your day, in song form?"], options: [
-    { value: "happy", say: "A happy one", back: "Good! Turn it up for the rest of us.", recall: "you were in the mood for happy songs" },
+    { value: "happy", say: "A happy one", back: "Good! Turn it up.", recall: "you were in the mood for happy songs" },
     { value: "calm", say: "A calm one", back: "Soft lights, slow beat. Nice.", recall: "you were in the mood for calm songs" },
     { value: "energetic", say: "A loud one", back: "Jumping it is. Mind the furniture.", recall: "you were in the mood for loud songs" },
     { value: "sad", say: "A sad one", back: "Then let's be gentle today. A sad song is good company.", recall: "you needed a sad song" },

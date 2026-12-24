@@ -1,8 +1,8 @@
 import { GameConfirm, GameShell, GameTopbar } from "@freegamestore/games";
 import { useEffect, useState } from "react";
-import type { FanId } from "./content/stars";
-import { choose, markRead, newSave, sayNick, sayStar, TOTAL_FACTS } from "./game/engine";
+import { choose, giveUp, guess, markRead, newSave, sayNick, TOTAL_STARS } from "./game/engine";
 import { loadSave, storeSave } from "./game/save";
+import type { Slot } from "./game/types";
 import { Conversation } from "./ui/Conversation";
 import { Inbox } from "./ui/Inbox";
 import { Scrapbook } from "./ui/Scrapbook";
@@ -11,7 +11,7 @@ type Tab = "chats" | "scrapbook";
 
 export default function App() {
   const [save, setSave] = useState(loadSave);
-  const [open, setOpen] = useState<FanId | null>(null);
+  const [open, setOpen] = useState<Slot | null>(null);
   const [tab, setTab] = useState<Tab>("chats");
   const [asking, setAsking] = useState(false);
   useEffect(() => storeSave(save), [save]);
@@ -21,15 +21,14 @@ export default function App() {
       topbar={
         <GameTopbar
           title="Bias Buddies"
-          stats={[{ label: "Facts", value: `${save.facts.length}/${TOTAL_FACTS}`, accent: true }]}
+          stats={[{ label: "Found", value: `${Object.keys(save.found).length}/${TOTAL_STARS}`, accent: true }]}
           onRestart={() => setAsking(true)}
           rules={
             <div className="space-y-3">
-              <p>Your bias is your favourite star. Open a chat, talk to a fan, and tap a reply to answer.</p>
-              <p>Nari loves girl groups and IU, Theo loves boy groups, Bex loves Western pop, and Omar loves records and world hits.</p>
-              <p>What you say changes where the chat goes. The fans remember your answers and tell each other about you.</p>
-              <p>Each real fact they tell you goes into your scrapbook, with its source. There are {TOTAL_FACTS} to find.</p>
-              <p>Every reply earns hearts. More hearts make you closer friends, and closer friends have more stories.</p>
+              <p>Four mystery idols are in your inbox. Each one is a real K-pop or pop star, but the chat never says who.</p>
+              <p>Ask questions, collect clues and answer back. Then tap Guess who it is. You can guess as often as you like.</p>
+              <p>Each chat starts with five stars. A wrong guess costs one, but it also gets you a hint. The first four clues and answers are free, and after that every two cost a star.</p>
+              <p>Every star you guess right goes into your scrapbook. There are {TOTAL_STARS} to find.</p>
             </div>
           }
           about={
@@ -41,7 +40,9 @@ export default function App() {
                 </a>
                 . It is not connected to any artist or label.
               </p>
-              <p>Nari, Theo, Bex and Omar are invented. Their messages were written in advance, and no star writes or speaks here. The facts were checked on Wikipedia in December 2026.</p>
+              <p>
+                This is a guessing game. The clues are true facts, written in advance as if the star was texting. They are not quotes, and no star writes or speaks here. The facts were checked on Wikipedia in December 2026.
+              </p>
               <p>Photos come from Wikimedia Commons. The credits are at the end of the scrapbook. Your chats stay on this device.</p>
             </div>
           }
@@ -64,29 +65,29 @@ export default function App() {
               </button>
             ))}
           </div>
-          {tab === "chats" ? <Inbox save={save} open={open} onOpen={setOpen} /> : <Scrapbook facts={save.facts} />}
+          {tab === "chats" ? <Inbox save={save} open={open} onOpen={setOpen} /> : <Scrapbook found={save.found} />}
         </div>
         {open ? (
           <Conversation
-            key={open}
-            id={open}
+            key={`${open}${save.chats[open].n}`}
             chat={save.chats[open]}
             onRead={(read) => setSave((s) => markRead(s, open, read))}
             onChoose={(i) => setSave((s) => choose(s, open, i))}
             onNick={(nick) => setSave((s) => sayNick(s, open, nick))}
-            onStar={(star) => setSave((s) => sayStar(s, open, star))}
+            onGuess={(star) => setSave((s) => guess(s, open, star))}
+            onGiveUp={() => setSave((s) => giveUp(s, open))}
             onBack={() => setOpen(null)}
           />
         ) : (
           <div className="hidden flex-1 items-center justify-center bg-panel p-8 text-center text-muted wide:flex">
-            <p>Pick a chat to start talking.</p>
+            <p>Pick a chat. Who could it be?</p>
           </div>
         )}
       </div>
       <GameConfirm
         open={asking}
         title="Start over?"
-        message="This deletes your chats, hearts and scrapbook on this device."
+        message="This deletes your chats and scrapbook on this device."
         confirmLabel="Start over"
         cancelLabel="Keep them"
         variant="danger"

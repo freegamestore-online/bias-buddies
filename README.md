@@ -1,9 +1,9 @@
 # Bias Buddies
 
-A free chat game for [FreeGameStore](https://freegamestore.online). You message four made-up fans, Nari, Theo, Bex and Omar, about real K-pop and pop stars. Your replies choose where each chat goes, and the fans remember what you say.
+A free chat game for [FreeGameStore](https://freegamestore.online). Four mystery idols are in your inbox. Chat, ask questions, collect clues and guess which K-pop or pop star it is. Your replies choose where each chat goes, and later chats remember what you said.
 
 - No AI: every message is written in advance in `web/src/content`, and `web/src/game/engine.ts` picks what comes next.
-- No star speaks in the game. The fans are invented; the facts about stars were checked on Wikipedia in December 2026 and link to their source.
+- It's a "Who am I?" quiz, labelled as a game in the inbox and in every chat. The clues are written in the first person, but they are checked public facts, never quotes. They were checked on Wikipedia in December 2026 and link to their source in the scrapbook.
 - Photos are copied from Wikimedia Commons when the game is built and keep their own licences. Authors and licences are in `web/src/content/stars.ts` and shown at the end of the scrapbook in the game.
 - `web/scripts/make-icons.mjs` draws the app icons at each build.
 

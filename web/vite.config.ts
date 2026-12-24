@@ -48,7 +48,7 @@ export default defineConfig({
       manifest: {
         name: "Bias Buddies",
         short_name: "Bias Buddies",
-        description: "Chat with made-up fans about real K-pop and pop stars.",
+        description: "Chat with mystery idols, collect true clues and guess who's texting.",
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",

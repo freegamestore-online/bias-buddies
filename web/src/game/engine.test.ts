@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FACTS, factsForFan } from "../content/facts";
-import { FANS } from "../content/fans";
-import { MOMENTS } from "../content/moments";
-import { STARS, starsOf } from "../content/stars";
-import { choose, cleanNick, levelOf, markRead, newSave, sayNick, sayStar } from "./engine";
-import type { Beat, Save } from "./types";
+import { CLUES, cluesOf, PROFILES } from "../content/facts";
+import * as LINES from "../content/lines";
+import { QUESTIONS } from "../content/questions";
+import { STARS, starById } from "../content/stars";
+import { choose, cleanNick, compare, giveUp, guess, hintsOf, MAX_SCORE, markRead, newSave, sayNick, scoreOf, SLOTS, titleOf } from "./engine";
+import type { Save, Slot } from "./types";
 
 /** Repeatable random numbers. */
 function seeded(seed: number) {
@@ -17,113 +17,178 @@ function seeded(seed: number) {
   };
 }
 
-function step(save: Save, id: (typeof FANS)[number]["id"], rng: () => number): Save {
-  const { now } = save.chats[id];
-  if (now.input === "nick") return sayNick(save, id, rng() < 0.5 ? "Sam" : "", rng);
-  if (now.input === "star") return sayStar(save, id, starsOf(id)[Math.floor(rng() * starsOf(id).length)]!.id, rng);
-  return choose(save, id, Math.floor(rng() * now.choices!.length), rng);
+/** Other names that would say who it is as plainly as the star's own. */
+const ALIASES: Record<string, string[]> = {
+  blackpink: ["Jisoo", "Jennie", "Rosé", "Lisa", "Blinks"], jisoo: ["BLACKPINK"], rose: ["BLACKPINK", "Rosie"], aespa: ["Karina", "Winter", "Giselle", "Ningning"],
+  ive: ["Wonyoung", "Yujin"], lesserafim: ["Kazuha", "Sakura"], bts: ["Bangtan", "Jimin", "Jungkook"], straykids: ["Bang Chan", "Felix"], txt: ["TXT", "Tomorrow"],
+  taylor: ["Swift", "Swifties"], billie: ["Eilish", "Finneas"], ariana: ["Grande"], gaga: ["Radio Ga Ga"], olivia: ["Rodrigo"], sabrina: ["Carpenter"], beyonce: ["Knowles"],
+  coldplay: ["Chris Martin"], bruno: ["Hernandez"], ed: ["Sheeran"], harry: ["Styles"], adele: ["Adkins"], boa: ["Boa"], dua: ["Lipa"],
+};
+const namesOf = (id: string) => [starById.get(id)!.name, ...(ALIASES[id] ?? [])];
+const holds = (text: string, name: string) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u").test(text);
+const titles = (text: string) => [...text.matchAll(/"([^"]+)"/g)].map((m) => m[1]!);
+
+function step(save: Save, slot: Slot, rng: () => number): Save {
+  const { now, star, status, started } = save.chats[slot];
+  if (now.input) return sayNick(save, slot, rng() < 0.5 ? "Sam" : "", rng);
+  const i = Math.floor(rng() * now.choices!.length);
+  if (now.choices![i]!.act.do === "guess" || (started && status === "open" && rng() < 0.1)) {
+    return guess(save, slot, rng() < 0.4 ? star : STARS[Math.floor(rng() * STARS.length)]!.id, rng);
+  }
+  return choose(save, slot, i, rng);
 }
 
-describe("content", () => {
-  it("gives every star facts, and every fact a star and unique id", () => {
-    expect(new Set(FACTS.map((x) => x.id)).size).toBe(FACTS.length);
-    for (const s of STARS) expect(FACTS.filter((x) => x.star === s.id).length, s.id).toBeGreaterThanOrEqual(2);
-    for (const x of FACTS) expect(STARS.some((s) => s.id === x.star), x.id).toBe(true);
-  });
-  it("gives every photo a credit", () => {
-    for (const s of STARS) if (s.photo) expect(s.photo.author && s.photo.license && s.photo.file, s.id).toBeTruthy();
-  });
-  it("has three different answers in every quiz and different replies everywhere", () => {
-    for (const x of FACTS) {
-      if (x.quiz) expect(new Set([x.quiz.right, ...x.quiz.wrong]).size, x.id).toBe(3);
-      expect(new Set(x.replies.map((r) => r.say)).size, x.id).toBe(x.replies.length);
+describe("clues", () => {
+  it("gives every star a profile, at least three clues, unique ids and a credit for the photo", () => {
+    expect(new Set(CLUES.map((x) => x.id)).size).toBe(CLUES.length);
+    for (const s of STARS) {
+      expect(PROFILES[s.id], s.id).toBeDefined();
+      expect(cluesOf(s.id).length, s.id).toBeGreaterThanOrEqual(3);
+      if (s.photo) expect(s.photo.author && s.photo.license && s.photo.file, s.id).toBeTruthy();
     }
-    const walk = (beat: Beat) => {
-      if (!beat.choices) return;
-      expect(new Set(beat.choices.map((c) => c.say)).size).toBe(beat.choices.length);
-      for (const c of beat.choices) if (c.then) walk(c.then);
-    };
-    for (const m of MOMENTS) walk(m.beat);
+    for (const x of CLUES) expect(starById.has(x.star), x.id).toBe(true);
+  });
+
+  it("never says the name, in a clue, an answer or a question", () => {
+    for (const s of STARS) {
+      const { who, from, debut } = PROFILES[s.id]!;
+      const texts = [who, from, debut, ...cluesOf(s.id).flatMap((x) => [x.text, x.ask ?? "", ...(x.replies ?? []).flatMap((r) => [r.say, r.back])])];
+      for (const text of texts) for (const name of namesOf(s.id)) expect(holds(text, name), `${s.id}: "${text}" has ${name}`).toBe(false);
+    }
+  });
+
+  it("speaks as one person or as a group, never both", () => {
+    for (const x of CLUES) {
+      if (PROFILES[x.star]!.kind === "group") expect(x.text.replaceAll(/"[^"]*"|I-Land/g, ""), x.id).not.toMatch(/\b(I|my|me|mine)\b/i);
+      else expect(x.text, x.id).not.toMatch(/\b(our|ours|us)\b/);
+    }
+  });
+
+  it("points to one star: no two share a set of clues, and a song title belongs to one star or a shared song", () => {
+    const shared = new Set(["APT."]);
+    const owner = new Map<string, string>();
+    for (const x of CLUES) {
+      for (const t of titles(x.text)) {
+        if (shared.has(t)) continue;
+        expect(owner.get(t) ?? x.star, `${t} is in ${owner.get(t)} and ${x.star}`).toBe(x.star);
+        owner.set(t, x.star);
+      }
+    }
+    expect(new Set(CLUES.map((x) => x.text)).size).toBe(CLUES.length);
+  });
+
+  it("keeps small talk free of I and we before a clue has told which", () => {
+    for (const text of [LINES.HELLO, LINES.HELLO_AGAIN, LINES.NICE_TRY, LINES.ASK_NICK, LINES.GOT_NICK, LINES.NO_NICK, LINES.ASK_STYLE, LINES.PROMPTS, LINES.FIRST_CLUE, LINES.EASY, LINES.WRONG, LINES.NUDGES].flat()) {
+      expect(text).not.toMatch(/\b(I|I'm|my|me|we|we're|our|us)\b/);
+    }
+  });
+
+  it("has different replies to every question", () => {
+    for (const list of [...CLUES.map((x) => x.replies ?? []), ...QUESTIONS.map((q) => q.options)]) expect(new Set(list.map((r) => r.say)).size).toBe(list.length);
   });
 });
 
 describe("chat", () => {
-  it("never runs dry, never leaves a gap in a text, and finds every fact", () => {
+  it("never gets stuck, never leaves a gap in a text and never names the star before the reveal", () => {
     for (let seed = 1; seed <= 12; seed++) {
       const rng = seeded(seed);
       let save = newSave(rng);
-      for (let i = 0; i < 3200; i++) {
-        const fan = FANS[Math.floor(i / 25) % 4]!;
-        save = step(save, fan.id, rng);
-        const chat = save.chats[fan.id];
-        expect(chat.now.input || chat.now.choices!.length >= 2, `${fan.id} ${i}`).toBeTruthy();
-        for (const m of chat.log.slice(chat.read)) expect(m.text ?? m.photo).toBeTruthy();
-        for (const m of chat.log.slice(-6)) if (m.text) expect(m.text).not.toMatch(/[{}]|undefined|, ,|  /);
-        save = markRead(save, fan.id, chat.log.length);
+      const solved = new Set<string>();
+      for (let i = 0; i < 1500; i++) {
+        const slot = SLOTS[Math.floor(rng() * 4)]!;
+        save = step(save, slot, rng);
+        const chat = save.chats[slot];
+        expect(chat.now.input || chat.now.choices!.length >= 1).toBeTruthy();
+        expect(new Set(chat.now.choices?.map((c) => c.say)).size).toBe(chat.now.choices?.length ?? 0);
+        for (const m of chat.log.slice(-6)) if (m.text) expect(m.text).not.toMatch(/[{}]|undefined|, ,| {2}|^[!,.]| [,.!?]/);
+        if (chat.status === "open") {
+          expect(titleOf(chat)).toBe(`Mystery idol ${chat.n}`);
+          expect(chat.log.some((m) => m.photo)).toBe(false);
+          const seen = [...chat.log.filter((m) => m.from !== "me").map((m) => m.text!), ...(chat.now.choices ?? []).map((c) => c.say)];
+          for (const text of seen) expect(holds(text, starById.get(chat.star)!.name), `${chat.star}: ${text}`).toBe(false);
+        } else if (chat.status === "won") solved.add(chat.star);
+        expect(new Set(SLOTS.map((s) => save.chats[s].star)).size).toBe(4);
+        save = markRead(save, slot, chat.log.length);
       }
-      expect(save.facts.length).toBe(FACTS.length);
-      expect(new Set(save.facts).size).toBe(FACTS.length);
+      expect(new Set(Object.keys(save.found))).toEqual(solved);
+      expect(solved.size).toBeGreaterThan(25);
+    }
+  }, 30_000);
+
+  const begin = (rng: () => number) => choose(sayNick(choose(newSave(rng), "a", 1, rng), "a", "Sam", rng), "a", 0, rng);
+
+  it("gives the hardest or the easiest clue first, as asked", () => {
+    for (const [index, at] of [[0, 0], [2, -1]] as const) {
+      const rng = seeded(4);
+      const save = choose(sayNick(choose(newSave(rng), "a", 1, rng), "a", "", rng), "a", index, rng);
+      expect(save.chats.a.told).toEqual([cluesOf(save.chats.a.star).at(at)!.id]);
     }
   });
 
-  it("doesn't tell the same fact twice", () => {
-    const rng = seeded(5);
-    let save = newSave(rng);
-    const told: string[] = [];
-    for (let i = 0; i < 150; i++) {
-      const from = save.nextId;
-      save = step(save, "theo", rng);
-      told.push(...save.chats.theo.log.filter((m) => m.id >= from && m.fact).map((m) => m.fact!));
-    }
-    // A quiz on something new may repeat it once; plain facts may not.
-    expect(new Set(told).size).toBe(told.length);
-    expect(told.length).toBeGreaterThan(factsForFan("theo").length / 2);
+  it("shows name and photo after a right guess, and keeps the star", () => {
+    const rng = seeded(7);
+    let save = begin(rng);
+    const { star } = save.chats.a;
+    save = guess(save, "a", star, rng);
+    expect(titleOf(save.chats.a)).toBe(starById.get(star)!.name);
+    expect(save.chats.a.log.some((m) => m.photo === star)).toBe(true);
+    expect(save.found).toEqual({ [star]: MAX_SCORE });
+    const next = choose(save, "a", 0, rng);
+    expect(next.chats.a.star).not.toBe(star);
+    expect(next.chats.a.n).toBe(5);
   });
 
-  it("goes different ways on different replies", () => {
+  it("takes a star for a wrong guess, and gives up without keeping the star", () => {
+    const rng = seeded(8);
+    let save = begin(rng);
+    const other = STARS.find((s) => s.id !== save.chats.a.star)!;
+    save = guess(save, "a", other.id, rng);
+    expect(scoreOf(save.chats.a)).toBe(MAX_SCORE - 1);
+    expect(guess(save, "a", other.id, rng)).toBe(save);
+    save = giveUp(save, "a", rng);
+    expect(save.chats.a.status).toBe("gaveup");
+    expect(save.found).toEqual({});
+    expect(hintsOf(save.chats.a)).toBe(1);
+  });
+
+  it("compares a wrong guess truthfully", () => {
+    expect(compare("bts", "taylor")).toMatch(/think K-pop/);
+    expect(compare("taylor", "bts")).toMatch(/isn't a K-pop star/);
+    expect(compare("bts", "iu")).toMatch(/group/);
+    expect(compare("iu", "bts")).toMatch(/one person/);
+    expect(compare("aespa", "enhypen")).toMatch(/same year/);
+    expect(compare("adele", "ed")).toMatch(/same country/);
+    expect(compare("adele", "taylor")).toMatch(/different country/);
+    expect(compare("bts", "exo")).toBe("Warm! But EXO debuted earlier.");
+    expect(compare("exo", "bts")).toBe("Warm! But BTS debuted later.");
+  });
+
+  it("goes different ways on different replies, and remembers them", () => {
     const runs = [0, 1, 2].map((reply) => {
       const rng = seeded(9);
-      let save = sayStar(sayNick(choose(newSave(rng), "nari", 0, rng), "nari", "Sam", rng), "nari", "twice", rng);
-      save = choose(save, "nari", reply, rng);
-      return save.chats.nari.log.map((m) => m.text).join("|");
+      return choose(begin(rng), "a", reply, rng).chats.a.log.map((m) => m.text).join("|");
     });
     expect(new Set(runs).size).toBe(3);
-  });
-
-  it("remembers the name and favourite, and tells the other fans", () => {
-    let seen = false;
-    for (let seed = 1; seed < 30 && !seen; seed++) {
-      const rng = seeded(seed);
-      let save = sayStar(sayNick(choose(newSave(rng), "nari", 0, rng), "nari", "Sam", rng), "nari", "twice", rng);
-      save = choose(save, "bex", 0, rng);
-      expect(save.chats.bex.log.some((m) => m.text === "Nari told me about you! You're Sam, right?")).toBe(true);
-      expect(save.chats.bex.now.input).toBe("star");
-      for (let i = 0; i < 30; i++) {
-        save = step(save, "bex", rng);
-        seen ||= save.chats.bex.log.some((m) => m.text === "Nari says you're into TWICE. Is that true?");
-      }
-    }
-    expect(seen).toBe(true);
-  });
-
-  it("counts hearts and quiz answers, and announces a new level", () => {
-    const rng = seeded(3);
-    let save = newSave(rng);
-    for (let i = 0; i < 60; i++) save = step(save, "omar", rng);
-    expect(levelOf(save.chats.omar.hearts)).toBeGreaterThan(0);
-    expect(save.quiz.total).toBeGreaterThan(0);
-    expect(save.chats.omar.log.some((m) => m.from === "note")).toBe(true);
-  });
-
-  it("lets a quiet fan write first", () => {
-    let nudged = false;
-    for (let seed = 1; seed < 20 && !nudged; seed++) {
+    let recalled = false;
+    for (let seed = 1; seed < 20 && !recalled; seed++) {
       const rng = seeded(seed);
       let save = newSave(rng);
-      for (let i = 0; i < 80; i++) save = step(save, "nari", rng);
-      save = { ...save, chats: { ...save.chats, nari: { ...save.chats.nari, away: true, read: save.chats.nari.log.length } } };
-      for (let i = 0; i < 9; i++) save = step(save, "theo", rng);
-      nudged = save.chats.nari.log.length > save.chats.nari.read;
+      for (let i = 0; i < 120; i++) {
+        save = step(save, SLOTS[i % 4]!, rng);
+        recalled ||= SLOTS.some((s) => save.chats[s].log.some((m) => /You said you|Still true that you|A note about you/.test(m.text ?? "")));
+      }
+    }
+    expect(recalled).toBe(true);
+  });
+
+  it("lets a waiting idol write first", () => {
+    const rng = seeded(2);
+    let save = begin(rng);
+    save = markRead(save, "a", 99);
+    let nudged = false;
+    for (let i = 0; i < 60; i++) {
+      save = step(save, "b", rng);
+      nudged ||= save.chats.a.log.length > save.chats.a.read;
     }
     expect(nudged).toBe(true);
   });
