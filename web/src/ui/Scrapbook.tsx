@@ -1,43 +1,50 @@
 import { clueWiki, cluesOf } from "../content/facts";
-import { commonsPage, licenseUrl, STARS, wikiUrl } from "../content/stars";
+import { commonsPage, licenseUrl, type Star, STARS, starById, wikiUrl } from "../content/stars";
 import { MAX_SCORE, TOTAL_STARS } from "../game/engine";
-import { StarPhoto } from "./StarPhoto";
+import { creditLine, StarPhoto } from "./StarPhoto";
 
-/** The stars the player has found, with all their clues and sources, and the photo credits. */
-export function Scrapbook({ found }: { found: Record<string, number> }) {
+function Score({ n, className }: { n: number; className: string }) {
+  return (
+    <span role="img" aria-label={`${n} of ${MAX_SCORE} stars`} className={`block text-accent ${className}`}>
+      {"★".repeat(n)}
+      <span className="text-muted">{"☆".repeat(MAX_SCORE - n)}</span>
+    </span>
+  );
+}
+
+/** The stars the player has found, each with a page of clues and sources, and the photo credits. */
+export function Scrapbook({ found, page, onPage }: { found: Record<string, number>; page: string | null; onPage: (id: string | null) => void }) {
+  const star = page && page in found ? starById.get(page) : undefined;
+  if (star) return <StarPage key={star.id} star={star} score={found[star.id]!} onBack={() => onPage(null)} />;
+
   const stars = STARS.filter((s) => s.id in found);
   const hidden = TOTAL_STARS - stars.length;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-      <p className="mb-3 rounded-xl bg-panel p-3 text-sm text-muted">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3 pb-4">
+      <h2 className="text-2xl font-extrabold tracking-tight side:text-xl">Scrapbook</h2>
+      <p className="mt-0.5 text-sm text-muted">
         {hidden === 0 ? "You found every star!" : stars.length ? `${hidden} still hidden.` : "Empty for now. Every star you guess right is kept here, with all their clues."}
       </p>
-      <ul className="mb-5 flex flex-col gap-3">
-        {stars.map((star) => (
-          <li key={star.id} className="overflow-hidden rounded-2xl border border-line">
-            <div className="flex items-center gap-3 p-2">
-              <StarPhoto star={star} className="size-16 shrink-0 rounded-xl" />
-              <div className="min-w-0 flex-1">
-                <p className="font-bold">{star.name}</p>
-                <p role="img" aria-label={`${found[star.id]} of ${MAX_SCORE} stars`} className="text-sm text-accent">
-                  {"★".repeat(found[star.id]!)}
-                  <span className="text-muted">{"☆".repeat(MAX_SCORE - found[star.id]!)}</span>
-                </p>
-              </div>
-            </div>
-            <p className="border-t border-line px-3 pt-2 text-xs font-bold text-muted">The clues, as the game wrote them</p>
-            <ul className="flex flex-col gap-2 px-3 pt-1 pb-2 text-sm">
-              {cluesOf(star.id).map((x) => (
-                <li key={x.id}>
-                  {x.text}{" "}
-                  <a href={wikiUrl(clueWiki(x))} target="_blank" rel="noreferrer" className="text-accent underline">Source</a>
-                </li>
-              ))}
-            </ul>
+      <progress value={stars.length} max={TOTAL_STARS} aria-label="Stars found" className="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-bubble [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-bubble" />
+
+      <ul className="mt-4 grid grid-cols-3 gap-2 side:grid-cols-6">
+        {stars.map((s) => (
+          <li key={s.id}>
+            <button type="button" onClick={() => onPage(s.id)} aria-label={s.name} className="block w-full overflow-hidden rounded-2xl bg-panel pb-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-accent active:opacity-80">
+              <StarPhoto star={s} className="aspect-square w-full" />
+              <span className="mt-1.5 block truncate px-1 text-xs font-bold">{s.name}</span>
+              <Score n={found[s.id]!} className="text-[11px] leading-tight" />
+            </button>
+          </li>
+        ))}
+        {Array.from({ length: hidden }, (_, i) => (
+          <li key={`hidden${i}`} aria-hidden="true" className="flex min-h-24 items-center justify-center rounded-2xl border-2 border-dashed border-line text-2xl font-extrabold text-muted opacity-60">
+            ?
           </li>
         ))}
       </ul>
-      <section>
+
+      <section className="mt-6">
         <h3 className="mb-2 text-sm font-bold text-muted">Photo credits</h3>
         <p className="mb-2 text-xs text-muted">All photos come from Wikimedia Commons and are shown smaller and cropped. Stars without an open licensed photo have a drawn card.</p>
         <ul className="flex flex-col gap-1.5 text-xs">
@@ -55,6 +62,40 @@ export function Scrapbook({ found }: { found: Record<string, number> }) {
           ))}
         </ul>
       </section>
+    </div>
+  );
+}
+
+function StarPage({ star, score, onBack }: { star: Star; score: number; onBack: () => void }) {
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <button type="button" onClick={onBack} className="flex min-h-12 items-center gap-1 pr-4 pl-2 font-semibold text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset">
+        <svg viewBox="0 0 24 24" className="size-6 fill-none stroke-current stroke-2" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        All stars
+      </button>
+      <div className="flex flex-col gap-4 px-4 pb-5">
+        <figure className="mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-panel">
+          <StarPhoto star={star} whole className="w-full" />
+          {star.photo && <figcaption className="px-3 py-1.5 text-[11px] text-muted">{creditLine(star)}</figcaption>}
+        </figure>
+        <div className="text-center">
+          <h2 className="text-2xl font-extrabold tracking-tight">{star.name}</h2>
+          <Score n={score} className="text-lg" />
+        </div>
+        <section className="rounded-2xl bg-panel p-4">
+          <h3 className="mb-2 text-xs font-bold text-muted">The clues, as the game wrote them</h3>
+          <ul className="flex flex-col divide-y divide-line text-sm">
+            {cluesOf(star.id).map((x) => (
+              <li key={x.id} className="py-2 first:pt-0 last:pb-0">
+                {x.text}{" "}
+                <a href={wikiUrl(clueWiki(x))} target="_blank" rel="noreferrer" className="text-accent underline">Source</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }

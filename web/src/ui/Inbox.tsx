@@ -1,14 +1,49 @@
+import { STARS, starById } from "../content/stars";
 import { MAX_SCORE, SLOTS, scoreOf, titleOf } from "../game/engine";
 import type { Save, Slot } from "../game/types";
 import { Avatar } from "./Avatar";
+import { StarPhoto } from "./StarPhoto";
 
-export function Inbox({ save, open, onOpen }: { save: Save; open: Slot | null; onOpen: (slot: Slot) => void }) {
+interface Props {
+  save: Save;
+  open: Slot | null;
+  onOpen: (slot: Slot) => void;
+  onStar: (id: string) => void;
+}
+
+export function Inbox({ save, open, onOpen, onStar }: Props) {
+  // The newest find comes first.
+  const found = Object.keys(save.found).filter((id) => starById.has(id)).reverse();
+  const hidden = STARS.length - found.length;
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <p className="border-b border-line bg-panel px-4 py-2.5 text-xs text-muted">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <h2 className="px-4 pt-3 text-2xl font-extrabold tracking-tight side:pt-2 side:text-xl">Chats</h2>
+      <p className="px-4 pt-0.5 text-xs text-muted">
         A guessing game with clues written in advance. These are not the real stars, and no star has anything to do with it.
       </p>
-      <ul>
+
+      <ul aria-label="Stars you found" className="flex gap-3 overflow-x-auto overscroll-x-contain px-4 pt-3 pb-2 [scrollbar-width:none] side:hidden">
+        {found.map((id) => (
+          <li key={id}>
+            <button type="button" onClick={() => onStar(id)} aria-label={`Scrapbook: ${starById.get(id)!.name}`} className="group flex w-16 flex-col items-center gap-1 outline-none">
+              <span className="rounded-full bg-linear-to-tr from-amber-400 via-bubble to-violet-600 p-0.5 group-focus-visible:ring-2 group-focus-visible:ring-accent">
+                <span className="block rounded-full bg-paper p-0.5">
+                  <StarPhoto star={starById.get(id)!} mini className="size-13 rounded-full" />
+                </span>
+              </span>
+              <span className="w-full truncate text-center text-[11px]">{starById.get(id)!.name}</span>
+            </button>
+          </li>
+        ))}
+        {hidden > 0 && (
+          <li className="flex w-16 shrink-0 flex-col items-center gap-1">
+            <span className="flex size-15 items-center justify-center rounded-full border-2 border-dashed border-line text-lg font-extrabold text-muted">{hidden}</span>
+            <span className="text-[11px] text-muted">to find</span>
+          </li>
+        )}
+      </ul>
+
+      <ul className="pb-2">
         {SLOTS.map((slot) => {
           const chat = save.chats[slot];
           const unread = chat.log.length - chat.read;
@@ -22,24 +57,28 @@ export function Inbox({ save, open, onOpen }: { save: Save; open: Slot | null; o
                 type="button"
                 onClick={() => onOpen(slot)}
                 aria-current={open === slot ? "true" : undefined}
-                className={`flex w-full items-center gap-3 border-b border-line px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${open === slot ? "wide:bg-panel" : ""}`}
+                className={`flex w-full items-center gap-3 pl-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset active:bg-panel ${open === slot ? "wide:bg-panel" : ""}`}
               >
-                <Avatar n={chat.n} star={revealed ? chat.star : undefined} />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-bold">{revealed ? titleOf(chat) : `Mystery idol ${chat.n}`}</span>
-                    <span className="shrink-0 text-xs text-muted">{status}</span>
+                <Avatar n={chat.n} star={revealed ? chat.star : undefined} className="size-14 side:size-11" />
+                <span className="flex min-h-19 min-w-0 flex-1 items-center gap-3 border-b border-line pr-4 side:min-h-15">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-bold">{revealed ? titleOf(chat) : `Mystery idol ${chat.n}`}</span>
+                    <span className={`mt-0.5 block truncate text-sm ${unread ? "font-semibold text-ink" : "text-muted"}`}>
+                      {last?.from === "me" && "You: "}
+                      {last?.text ?? "Photo"}
+                    </span>
                   </span>
-                  <span className={`block truncate text-sm ${unread ? "font-semibold text-ink" : "text-muted"}`}>
-                    {last?.from === "me" && "You: "}
-                    {last?.text ?? "Photo"}
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className={`text-xs ${unread || chat.status === "won" ? "font-semibold text-accent" : "text-muted"}`}>{status}</span>
+                    {unread > 0 && open !== slot ? (
+                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-bubble px-1.5 text-xs font-bold text-white" aria-label={`${unread} new`}>
+                        {unread}
+                      </span>
+                    ) : (
+                      <span className="h-5" />
+                    )}
                   </span>
                 </span>
-                {unread > 0 && open !== slot && (
-                  <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-bubble px-1.5 text-xs font-bold text-white" aria-label={`${unread} new`}>
-                    {unread}
-                  </span>
-                )}
               </button>
             </li>
           );

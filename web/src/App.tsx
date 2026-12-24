@@ -1,20 +1,24 @@
 import { GameConfirm, GameShell, GameTopbar } from "@freegamestore/games";
 import { useEffect, useState } from "react";
-import { choose, giveUp, guess, markRead, newSave, sayNick, TOTAL_STARS } from "./game/engine";
+import { choose, giveUp, guess, markRead, newSave, SLOTS, sayNick, TOTAL_STARS } from "./game/engine";
 import { loadSave, storeSave } from "./game/save";
 import type { Slot } from "./game/types";
+import { Avatar } from "./ui/Avatar";
 import { Conversation } from "./ui/Conversation";
+import { Doodles } from "./ui/Doodles";
 import { Inbox } from "./ui/Inbox";
 import { Scrapbook } from "./ui/Scrapbook";
-
-type Tab = "chats" | "scrapbook";
+import { type Tab, TabBar } from "./ui/TabBar";
 
 export default function App() {
   const [save, setSave] = useState(loadSave);
   const [open, setOpen] = useState<Slot | null>(null);
   const [tab, setTab] = useState<Tab>("chats");
+  /** The star whose scrapbook page is open. */
+  const [page, setPage] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   useEffect(() => storeSave(save), [save]);
+  const unread = SLOTS.filter((slot) => save.chats[slot].log.length > save.chats[slot].read).length;
 
   return (
     <GameShell
@@ -50,22 +54,28 @@ export default function App() {
       }
     >
       <div className="absolute inset-0 flex">
-        <div className={`min-h-0 w-full flex-col bg-paper wide:flex wide:w-80 wide:shrink-0 wide:border-r wide:border-line ${open ? "hidden" : "flex"}`}>
-          <div role="tablist" aria-label="Sections" className="flex shrink-0 border-b border-line">
-            {(["chats", "scrapbook"] as const).map((name) => (
-              <button
-                key={name}
-                type="button"
-                role="tab"
-                aria-selected={tab === name}
-                onClick={() => setTab(name)}
-                className={`min-h-12 flex-1 border-b-2 font-bold capitalize outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${tab === name ? "border-bubble text-ink" : "border-transparent text-muted"}`}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {tab === "chats" ? <Inbox save={save} open={open} onOpen={setOpen} /> : <Scrapbook found={save.found} />}
+        <div className={`min-h-0 w-full flex-col bg-paper wide:flex wide:w-80 wide:shrink-0 lg:wide:w-96 wide:border-r wide:border-line ${open ? "hidden" : "flex"}`}>
+          {tab === "chats" ? (
+            <Inbox
+              save={save}
+              open={open}
+              onOpen={setOpen}
+              onStar={(id) => {
+                setPage(id);
+                setTab("scrapbook");
+              }}
+            />
+          ) : (
+            <Scrapbook found={save.found} page={page} onPage={setPage} />
+          )}
+          <TabBar
+            tab={tab}
+            unread={unread}
+            onTab={(next) => {
+              setPage(null);
+              setTab(next);
+            }}
+          />
         </div>
         {open ? (
           <Conversation
@@ -79,8 +89,10 @@ export default function App() {
             onBack={() => setOpen(null)}
           />
         ) : (
-          <div className="hidden flex-1 items-center justify-center bg-panel p-8 text-center text-muted wide:flex">
-            <p>Pick a chat. Who could it be?</p>
+          <div className="relative hidden flex-1 flex-col items-center justify-center gap-4 bg-chat p-8 text-center wide:flex">
+            <Doodles />
+            <Avatar n={0} className="relative size-24" />
+            <p className="relative rounded-full bg-theirs px-4 py-2 font-semibold shadow-xs">Pick a chat. Who could it be?</p>
           </div>
         )}
       </div>
@@ -95,6 +107,7 @@ export default function App() {
           setSave(newSave());
           setOpen(null);
           setTab("chats");
+          setPage(null);
           setAsking(false);
         }}
         onCancel={() => setAsking(false)}
