@@ -49,6 +49,12 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
     if (box) box.scrollTop = box.scrollHeight;
   }, [chat.read, typing, id]);
 
+  /** A photo takes its real height once it has loaded, so keep the newest message in view. */
+  function photoLoaded() {
+    const box = scroller.current;
+    if (box && box.scrollHeight - box.scrollTop - box.clientHeight < 320) box.scrollTop = box.scrollHeight;
+  }
+
   const seen = chat.log.slice(0, chat.read);
   const level = levelOf(chat.hearts);
   const goal = LEVELS[level + 1];
@@ -79,7 +85,7 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
             {fan.name} is an invented fan and this chat is written in advance. The facts about the stars are real.
           </p>
           {seen.map((msg, i) => (
-            <Bubble key={msg.id} msg={msg} tail={seen[i + 1]?.from !== msg.from} />
+            <Bubble key={msg.id} msg={msg} tail={seen[i + 1]?.from !== msg.from} onPhoto={photoLoaded} />
           ))}
           {typing && (
             <div className="flex w-fit gap-1 rounded-2xl rounded-bl-sm bg-paper px-4 py-3.5" aria-label={`${fan.name} is typing`}>
@@ -98,10 +104,10 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
           ) : chat.now.input === "nick" ? (
             <NickForm onNick={onNick} />
           ) : chat.now.input === "star" ? (
-            <div className="grid max-h-56 grid-cols-3 gap-2 overflow-y-auto wide:grid-cols-5 side:max-h-none side:grid-cols-2">
+            <div className="grid max-h-[42dvh] grid-cols-3 gap-2 overflow-y-auto wide:grid-cols-5 side:max-h-none side:grid-cols-2">
               {starsOf(id).map((star) => (
                 <button key={star.id} type="button" onClick={() => onStar(star.id)} className="overflow-hidden rounded-xl border border-line bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                  <StarPhoto star={star} className="h-14 w-full" />
+                  <StarPhoto star={star} className="aspect-3/2 w-full" />
                   <span className="block truncate px-1 py-1 text-xs font-semibold">{star.name}</span>
                 </button>
               ))}
@@ -132,13 +138,14 @@ export function Conversation({ id, chat, onRead, onChoose, onNick, onStar, onBac
   );
 }
 
-function Bubble({ msg, tail }: { msg: Msg; tail: boolean }) {
+function Bubble({ msg, tail, onPhoto }: { msg: Msg; tail: boolean; onPhoto: () => void }) {
   if (msg.from === "note") return <p className="mx-auto my-1 rounded-full bg-paper px-3 py-1 text-xs font-bold text-accent">{msg.text}</p>;
   const star = msg.photo ? starById.get(msg.photo) : undefined;
   if (star) {
     return (
-      <figure className="w-56 max-w-[80%] overflow-hidden rounded-2xl rounded-bl-sm bg-paper">
-        <StarPhoto star={star} className="h-36 w-full" />
+      <figure className="w-72 max-w-[82%] shrink-0 self-start overflow-hidden rounded-2xl rounded-bl-sm bg-paper">
+        {/* The whole photo, so nobody in a group is cut off. Only very tall ones are trimmed. */}
+        <StarPhoto star={star} onLoad={onPhoto} className="max-h-80 min-h-36 w-full" />
         <figcaption className="px-3 py-1.5">
           <span className="block text-sm font-bold">{star.name}</span>
           {star.photo && <span className="block text-[11px] leading-tight text-muted">{creditLine(star)}</span>}

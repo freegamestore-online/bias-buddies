@@ -5,7 +5,7 @@ import type { Star } from "../content/stars";
 const TINTS = ["from-fuchsia-600 to-indigo-700", "from-rose-600 to-orange-600", "from-sky-600 to-violet-700", "from-emerald-600 to-cyan-700"];
 
 /** The star's photo, or a drawn card where there is no open licensed photo or it can't load. */
-export function StarPhoto({ star, className }: { star: Star; className: string }) {
+export function StarPhoto({ star, className, onLoad }: { star: Star; className: string; onLoad?: () => void }) {
   const [broken, setBroken] = useState(false);
   const { photo } = star;
   if (photo && !broken) {
@@ -15,6 +15,7 @@ export function StarPhoto({ star, className }: { star: Star; className: string }
         alt={star.name}
         loading="lazy"
         draggable={false}
+        onLoad={onLoad}
         onError={() => setBroken(true)}
         className={`bg-line object-cover ${className}`}
         // dynamic: every photo has its faces in a different place
