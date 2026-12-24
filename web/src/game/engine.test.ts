@@ -4,6 +4,7 @@ import * as LINES from "../content/lines";
 import { QUESTIONS } from "../content/questions";
 import { STARS, starById } from "../content/stars";
 import { choose, cleanNick, compare, giveUp, guess, hintsOf, MAX_SCORE, markRead, newSave, sayNick, scoreOf, SLOTS, titleOf } from "./engine";
+import { loadSave, storeSave } from "./save";
 import type { Save, Slot } from "./types";
 
 /** Repeatable random numbers. */
@@ -54,6 +55,25 @@ describe("clues", () => {
       const { who, from, debut } = PROFILES[s.id]!;
       const texts = [who, from, debut, ...cluesOf(s.id).flatMap((x) => [x.text, x.ask ?? "", ...(x.replies ?? []).flatMap((r) => [r.say, r.back])])];
       for (const text of texts) for (const name of namesOf(s.id)) expect(holds(text, name), `${s.id}: "${text}" has ${name}`).toBe(false);
+    }
+  });
+
+  it("only talks about the star and the player, never about anyone else", () => {
+    const others = [
+      ...STARS.map((s) => s.name), ...Object.values(ALIASES).flat(), "Selena Gomez", "Nile Rodgers", "Jonas Brothers", "Miley Cyrus", "James Taylor", "Elvis", "Queen song",
+      "Mark Ronson", "James Bond", "Destiny's Child", "One Direction",
+    ].filter((name) => !["BoA", "Boa", "Winter", "Tomorrow"].includes(name));
+    const people = /\b(friends?|brothers?|sisters?|m[ou]m|dad|mother|father|famil(y|ies)|parents?|grand\w+|one of us|(two|three) of us|our leader|(other|another) (stars?|idols?|singers?|groups?)|someone else)\b/i;
+    const said = [
+      ...Object.values(PROFILES).flatMap((x) => [x.who, x.from, x.debut]),
+      ...CLUES.flatMap((x) => [x.text, x.ask ?? "", ...(x.replies ?? []).flatMap((r) => [r.say, r.back])]),
+      ...QUESTIONS.flatMap((q) => [...q.asks, ...q.options.flatMap((o) => [o.say, o.back, o.recall])]),
+      ...Object.values(LINES).filter((x) => typeof x !== "function").flat(),
+      ...STARS.flatMap((a) => STARS.filter((b) => b !== a).map((b) => compare(a.id, b.id))),
+    ];
+    for (const text of said) {
+      for (const name of others) expect(holds(text, name), `"${text}" has ${name}`).toBe(false);
+      expect(text).not.toMatch(people);
     }
   });
 
@@ -108,6 +128,7 @@ describe("chat", () => {
           for (const text of seen) expect(holds(text, starById.get(chat.star)!.name), `${chat.star}: ${text}`).toBe(false);
         } else if (chat.status === "won") solved.add(chat.star);
         expect(new Set(SLOTS.map((s) => save.chats[s].star)).size).toBe(4);
+        expect(new Set(SLOTS.map((s) => save.chats[s].log[0]!.text)).size).toBe(4);
         save = markRead(save, slot, chat.log.length);
       }
       expect(new Set(Object.keys(save.found))).toEqual(solved);
@@ -156,11 +177,11 @@ describe("chat", () => {
     expect(compare("taylor", "bts")).toMatch(/isn't a K-pop star/);
     expect(compare("bts", "iu")).toMatch(/group/);
     expect(compare("iu", "bts")).toMatch(/one person/);
-    expect(compare("aespa", "enhypen")).toMatch(/same year/);
-    expect(compare("adele", "ed")).toMatch(/same country/);
-    expect(compare("adele", "taylor")).toMatch(/different country/);
-    expect(compare("bts", "exo")).toBe("Warm! But EXO debuted earlier.");
-    expect(compare("exo", "bts")).toBe("Warm! But BTS debuted later.");
+    expect(compare("aespa", "enhypen")).toMatch(/year is right/);
+    expect(compare("adele", "ed")).toMatch(/country is right/);
+    expect(compare("adele", "taylor")).toMatch(/country is wrong/);
+    expect(compare("bts", "exo")).toBe("Warm! But we debuted later.");
+    expect(compare("exo", "bts")).toBe("Warm! But we debuted earlier.");
   });
 
   it("goes different ways on different replies, and remembers them", () => {
@@ -191,6 +212,19 @@ describe("chat", () => {
       nudged ||= save.chats.a.log.length > save.chats.a.read;
     }
     expect(nudged).toBe(true);
+  });
+
+  it("starts new chats for a save from the version before, and keeps what was found", () => {
+    const old = { ...newSave(seeded(3)), v: 2, mem: { nick: "Sam", pet: "cat" }, found: { bts: 4 } };
+    localStorage.setItem("bias-buddies-save", JSON.stringify(old));
+    const save = loadSave();
+    expect(save.v).toBe(3);
+    expect(save.mem).toEqual({ nick: "Sam", pet: "cat" });
+    expect(save.found).toEqual({ bts: 4 });
+    expect(SLOTS.every((s) => save.chats[s].log.length === 1 && save.chats[s].star !== "bts")).toBe(true);
+    storeSave(save);
+    expect(loadSave()).toEqual(save);
+    localStorage.clear();
   });
 
   it("cleans a nickname", () => {

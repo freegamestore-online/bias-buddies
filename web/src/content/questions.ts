@@ -18,7 +18,7 @@ export const QUESTIONS: Question[] = [
   { key: "since", asks: ["So how long have you been into this music?", "Tell me your fan story. New here, or a veteran?"], options: [
     { value: "new", say: "I'm pretty new", back: "Then everything is a first listen. Lucky.", recall: "you're new to all this" },
     { value: "years", say: "A few years", back: "Long enough to have opinions. Good.", recall: "you've been a fan for a few years" },
-    { value: "forever", say: "Forever, basically", back: "A veteran! You've seen things. Haircuts, mostly.", recall: "you've been a fan forever" },
+    { value: "forever", say: "Forever, basically", back: "A veteran! Your headphones deserve a medal.", recall: "you've been a fan forever" },
   ] },
   { key: "love", asks: ["What do you notice first in a song?", "What gets you? Voices, dance, words, videos?"], options: [
     { value: "vocals", say: "The voices", back: "One good harmony and you're gone.", recall: "you go for the voices" },
@@ -29,7 +29,7 @@ export const QUESTIONS: Question[] = [
   { key: "time", asks: ["Are you a morning person or a night person?", "When's your best hour?"], options: [
     { value: "morning", say: "Morning", back: "Birds, light, first song of the day.", recall: "you're a morning person" },
     { value: "night", say: "Night", back: "Everything sounds better after ten.", recall: "you're a night person" },
-    { value: "neither", say: "Neither, I need a nap", back: "The secret third type. There are many of you.", recall: "you're a nap person" },
+    { value: "neither", say: "Neither, I need a nap", back: "The secret third type. Sleep well.", recall: "you're a nap person" },
   ] },
   { key: "snack", asks: ["Very important: snacks. Sweet or salty?", "You're watching a concert at home. What's in the bowl?"], options: [
     { value: "sweet", say: "Something sweet", back: "Sugar for the encore. Smart.", recall: "you like sweet snacks" },

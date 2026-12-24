@@ -192,15 +192,15 @@ function answer(star: string, key: ProfileKey): string {
 /** The world soloists were all born in England or the US. */
 const ukBorn = (from: string) => from.includes("England");
 
-/** What a wrong guess tells you: one true difference between the two stars. */
+/** What a wrong guess tells you. The idol only talks about themselves here, so the guessed star is never named or described. */
 export function compare(secret: string, guess: string): string {
   const [a, b] = [starById.get(secret)!, starById.get(guess)!];
   const [p, q] = [PROFILES[secret]!, PROFILES[guess]!];
   if (a.scene !== b.scene) return a.scene === "kpop" ? "Hint: think K-pop." : "Hint: this isn't a K-pop star.";
   if (p.kind !== q.kind) return p.kind === "group" ? "Right part of the music world. But look for a group." : "Right part of the music world. But look for one person.";
-  if (a.scene === "world") return ukBorn(p.from) === ukBorn(q.from) ? `Warm! ${b.name} was born in the same country.` : `Not quite. ${b.name} was born in a different country.`;
-  if (p.year === q.year) return "Very warm! Both debuted in the same year.";
-  return `Warm! But ${b.name} debuted ${p.year > q.year ? "earlier" : "later"}.`;
+  if (a.scene === "world") return ukBorn(p.from) === ukBorn(q.from) ? "Warm! The country is right." : "Not quite. The country is wrong too.";
+  if (p.year === q.year) return "Very warm! The debut year is right.";
+  return `Warm! But ${p.kind === "group" ? "we" : "I"} debuted ${p.year > q.year ? "later" : "earlier"}.`;
 }
 
 function freshChat(save: Save, slot: Slot, rng: Rng): Chat {
@@ -232,8 +232,8 @@ function freshChat(save: Save, slot: Slot, rng: Rng): Chat {
   };
 }
 
-export function newSave(rng: Rng = Math.random, mem: Memory = {}): Save {
-  const save: Save = { v: 2, mem, deck: newDeck(rng), found: {}, nextId: 1, nextN: 1, chats: {} as Save["chats"] };
+export function newSave(rng: Rng = Math.random, mem: Memory = {}, found: Save["found"] = {}): Save {
+  const save: Save = { v: 3, mem, deck: newDeck(rng).sort((a, b) => Number(b in found) - Number(a in found)), found, nextId: 1, nextN: 1, chats: {} as Save["chats"] };
   for (const slot of SLOTS) save.chats[slot] = freshChat(save, slot, rng);
   return save;
 }

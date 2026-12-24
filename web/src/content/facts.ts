@@ -76,14 +76,14 @@ const c = (star: string, key: string, text: string, ask?: string, replies?: [str
 
 /** Every star's clues, from the hardest to the easiest. */
 export const CLUES: Clue[] = [
-  c("blackpink", "lisa", "One of us was the only person to get through the audition in Thailand.", "How are you at auditions and interviews?", [
-    ["I go blank", "It happens to the best. Water, a deep breath, start again."],
-    ["I actually enjoy them", "That's a rare talent. Use it."],
-    ["I'd rather be backstage", "Every stage needs someone brilliant behind it."],
+  c("blackpink", "views", "One of our videos was the first by a K-pop group to pass a billion views.", "How often do you watch a video you love?", [
+    ["Once is enough", "Quick and tidy. The replay button gets a rest."],
+    ["Until I know the dance", "So, forty times. And twice in slow motion."],
+    ["I just listen", "Eyes closed, volume up. Good too."],
   ]),
-  c("blackpink", "collab", "We've shared songs with Dua Lipa, Lady Gaga and Selena Gomez."),
+  c("blackpink", "album", "In 2022 we had the first album by a female Korean act to top the US album chart."),
   c("blackpink", "coachella", "We were the first female K-pop group to play Coachella, in 2019. In 2023 we came back as the first Asian act to headline it.", "Desert festival or arena show, which would you pick?", [
-    ["Festival, all day", "Then bring water, a hat and nine friends."],
+    ["Festival, all day", "Then bring water, a hat and good shoes."],
     ["Arena, I like a seat", "A seat nobody sits in once the lights go down."],
     ["My living room", "Best view, best snacks, no queue."],
   ]),
@@ -104,10 +104,10 @@ export const CLUES: Clue[] = [
     ["Streaming only", "Your shelf thanks you."],
     ["Only the special ones", "The grown-up answer."],
   ]),
-  c("jisoo", "snowdrop", "My first leading role was in the drama Snowdrop.", "Singers who act: are you in?", [
-    ["Yes, always", "One episode, and then it's suddenly 3 am."],
-    ["Only if they're good", "A tough judge. Fair."],
-    ["I miss the music", "Headphones on, then."],
+  c("jisoo", "snowdrop", "My first leading role was in the drama Snowdrop.", "Do you watch dramas?", [
+    ["Yes, too many", "One episode, and then it's suddenly 3 am."],
+    ["Only the short ones", "Home by midnight. Very disciplined."],
+    ["I like the songs in them", "Headphones on, then."],
   ]),
   c("jisoo", "flower", "My first solo album is called Me, and its big song was \"Flower\"."),
 
@@ -122,9 +122,9 @@ export const CLUES: Clue[] = [
     ["I like it here", "Happy at home. That's rare and lovely."],
   ]),
   c("rose", "ground", "The song that led my solo debut, \"On the Ground\", topped the Billboard Global 200."),
-  c("rose", "apt", "I taught the studio crew a Korean party game, and it became a song with Bruno Mars: \"APT.\"", "Are you a party game person?", [
+  c("rose", "apt", "One night in the studio I taught a Korean party game, and it became a song: \"APT.\"", "Are you a party game person?", [
     ["Yes, I get loud", "The neighbours know."],
-    ["I keep the score", "Every group needs one."],
+    ["I keep the score", "Someone has to. Fair and square."],
     ["I guard the snacks", "The most important role."],
   ], "APT._(song)"),
 
@@ -139,7 +139,7 @@ export const CLUES: Clue[] = [
     ["The dance", "A secret third way in: through the knees."],
   ]),
   c("twice", "once", "Our fans are called Once.", "Do you like a clever name or a simple one?", [
-    ["Clever, with a story", "Then look closely at names in this game. Many hide one."],
+    ["Clever, with a story", "Good. Our own name has a story too."],
     ["Simple", "Say it, get it, done."],
     ["I just like the songs", "Straight to the point."],
   ]),
@@ -156,10 +156,10 @@ export const CLUES: Clue[] = [
     ["Me but cooler", "Better jacket, same heart."],
     ["A cat", "Finally, someone who understands technology."],
   ]),
-  c("aespa", "debut", "We debuted with \"Black Mamba\", and later came \"Next Level\" and \"Supernova\".", "Small group or big group, what do you like?", [
-    ["Small, I can learn the names", "The practical choice. No flashcards needed."],
-    ["Big, more is more", "One of the chats in this game may have thirteen people behind it."],
-    ["Soloists", "One star, one spotlight."],
+  c("aespa", "debut", "We debuted with \"Black Mamba\", and later came \"Next Level\" and \"Supernova\".", "What do you do when a song won't leave your head?", [
+    ["Play it louder", "If you can't beat it, sing it."],
+    ["Play another one", "Now there are two of them in there."],
+    ["Hum it all day", "A free concert for the whole bus."],
   ]),
 
   c("ive", "circle", "Our first number one in South Korea has the word \"dive\" in its title."),
@@ -168,22 +168,22 @@ export const CLUES: Clue[] = [
     ["A good feeling", "Hold on to it. It helps with guessing."],
     ["No idea what day it is", "It's guessing day."],
   ]),
-  c("ive", "six", "We debuted with a song named after a number: \"Eleven\". But there are only six of us.", "How long does it take you to learn a group's names?", [
-    ["One video", "Impressive. Now you only need one."],
-    ["A week", "That's quick, for six names."],
-    ["I never do", "\"The one with the good hair\" is a valid system."],
+  c("ive", "six", "We debuted with a song named after a number: \"Eleven\". But there are only six of us.", "How good is your memory?", [
+    ["Great", "Handy. The clues in here add up."],
+    ["Only for songs", "Every word of a chorus from ten years ago. Respect."],
+    ["What was the question?", "Exactly."],
   ]),
   c("ive", "songs", "\"Love Dive\" and \"I Am\" both went to number one in South Korea."),
 
-  c("lesserafim", "kazuha", "One of us trained as a professional ballerina before joining.", "Is there something you trained at for years?", [
+  c("lesserafim", "oyster", "There's a documentary series about the time before our debut. It's called \"The World Is My Oyster\".", "Is there something you trained at for years?", [
     ["Yes, and I still do it", "That's amazing. Keep going."],
     ["Yes, but I stopped", "It stays in you. In your posture, or your patience."],
     ["Napping", "Years of dedication. A true professional."],
   ]),
-  c("lesserafim", "nile", "We played Coachella in April 2024, and Nile Rodgers joined us on stage.", "Surprise guests at a show: who do you hope for?", [
-    ["A legend", "Someone your parents scream for too."],
-    ["Another idol", "The crossover dream."],
-    ["Me, honestly", "\"And now please welcome {nick}!\""],
+  c("lesserafim", "coachella", "We played Coachella in April 2024 and brought a brand new song: \"1-800-Hot-N-Fun\".", "New songs at a show: yes or no?", [
+    ["Yes, surprise me", "You get to say you heard it first."],
+    ["Only songs I know", "Then you can sing every word. Fair."],
+    ["Both, please", "Half and half. Like a good pizza."],
   ]),
   c("lesserafim", "perfect", "Our song \"Perfect Night\" was number one in South Korea for six weeks."),
   c("lesserafim", "anagram", "Our name is an anagram. Mix up the letters and you get \"I'm fearless\".", "So, how fearless are you?", [
@@ -203,7 +203,7 @@ export const CLUES: Clue[] = [
     ["Yes! Nailed it", "Then why are you not on a stage right now?"],
     ["I lip-sync", "With full emotion. The face does half the work."],
   ]),
-  c("iu", "name", "My stage name comes from \"I and You become one through music\". It's only two letters long.", "What brings people together for you?", [
+  c("iu", "name", "My stage name comes from \"I and You become one through music\". It's only two letters long.", "What do you like to talk about?", [
     ["Music", "Says the person in a chat about music. Checks out."],
     ["Food", "The other universal language."],
     ["Bad jokes", "The braver choice."],
@@ -227,11 +227,11 @@ export const CLUES: Clue[] = [
     ["Save the planet", "The planet says thanks."],
     ["Free snacks for all", "The room votes yes."],
   ]),
-  c("bts", "coldplay", "We made a song with Coldplay, and it went straight to number one in the US.", "Two fandoms in one song. Good idea?", [
-    ["The best idea", "Double the voices in the chorus."],
-    ["If the song is good", "The only rule that matters."],
-    ["Fandoms are scary", "Mostly they're just very well organised."],
-  ], "Coldplay"),
+  c("bts", "wembley", "We were the first Asian act to sell out concerts at Wembley Stadium.", "Huge stadium or tiny club: where would you like to be?", [
+    ["Huge stadium", "Bring binoculars and a big voice."],
+    ["Tiny club", "Close enough to hear the shoes squeak."],
+    ["On the stage", "Ha! Then start warming up."],
+  ]),
   c("bts", "name", "Our Korean name means Bulletproof Boy Scouts.", "If you had to name a group, what's the vibe?", [
     ["Strong", "Bulletproof is taken. Waterproof is free."],
     ["Dreamy", "Something with \"moon\" in it. It's the law."],
@@ -261,15 +261,15 @@ export const CLUES: Clue[] = [
     ["Performance", "Bring knee pads."],
   ]),
 
-  c("straykids", "pick", "Our leader picked the members himself, before our TV show was filmed.", "Could you pick a whole team like that?", [
-    ["Yes, I'm good with people", "Leader energy."],
-    ["I'd pick my friends", "Worst for discipline, best for life."],
-    ["Too much pressure", "Picking a pizza is hard enough."],
+  c("straykids", "mixtape", "We had an EP out before our official debut. It was called Mixtape.", "What's the first song on your mixtape?", [
+    ["Something loud", "Nobody sleeps through track one."],
+    ["Something that means a lot", "Then it's a letter with a beat."],
+    ["I can't choose", "Then it's a very long tape."],
   ]),
-  c("straykids", "threeracha", "Three of us are our own production team. It's called 3Racha.", "You're in a producer trio. What's your job?", [
-    ["Beats", "Someone has to shake the windows."],
-    ["Lyrics", "A line about this chat, please."],
-    ["The name and the logo", "Branding is half the album. Hired."],
+  c("straykids", "nine", "Our first nine entries on the US album chart all went straight to number one.", "Nine in a row! What could you do nine times in a row?", [
+    ["Press snooze", "A gifted athlete."],
+    ["Play the same song", "The ninth time is the best one."],
+    ["Lose my keys", "Check the fridge. Really."],
   ]),
   c("straykids", "oddinary", "Our album Oddinary went straight to number one in the US in 2022.", "Odd or ordinary: which one are you today?", [
     ["Odd", "Proudly. Two different socks."],
@@ -283,10 +283,10 @@ export const CLUES: Clue[] = [
     ["Closing", "Everyone's relaxed and the medals are out."],
     ["Just the sports", "You're there for the curling. Respect."],
   ]),
-  c("exo", "km", "When we debuted, we were split into two groups with one letter each: K and M.", "Would you want a twin group that does what you do?", [
-    ["Yes, double the fun", "And twice the shoes in the hallway."],
-    ["No, I'd compete", "Practice at 3 am, then."],
-    ["They can do my chores", "Now that's using your head."],
+  c("exo", "km", "When we debuted, we were split into two groups with one letter each: K and M.", "If there were two of you, what would the second one do?", [
+    ["Come along everywhere", "Double the fun, and twice the shoes in the hallway."],
+    ["Compete with me", "Practice at 3 am, then."],
+    ["My chores", "Now that's using your head."],
   ]),
   c("exo", "name", "Our name comes from a word for a planet outside our solar system.", "Would you go to space?", [
     ["Tomorrow", "Pack a playlist. It's a long way."],
@@ -295,9 +295,9 @@ export const CLUES: Clue[] = [
   ]),
   c("exo", "growl", "\"Growl\" was our big breakthrough in 2013. \"Love Shot\" is ours too."),
 
-  c("shinee", "name", "Our name is about receiving the light.", "Who's the bright person in your life?", [
-    ["A friend", "Send them a message today. After this one."],
-    ["Someone in my family", "That's really nice."],
+  c("shinee", "name", "Our name is about receiving the light.", "What brightens up a bad day for you?", [
+    ["Music", "Three minutes, and the room looks different."],
+    ["Food", "Warm soup. It has never let anyone down."],
     ["My pet", "Obviously. The purest light there is."],
   ]),
   c("shinee", "lucifer", "The dance to our song \"Lucifer\" was nominated for an award in 2010."),
@@ -308,7 +308,7 @@ export const CLUES: Clue[] = [
   ]),
   c("shinee", "ring", "\"Ring Ding Dong\" is ours. And our name is a word for glowing, with extra letters at the end."),
 
-  c("txt", "jonas", "We made a song with the Jonas Brothers."),
+  c("txt", "lolla", "In 2023 we were the first K-pop group to headline Lollapalooza."),
   c("txt", "chapter", "Our first records were chapters of a dream. The very first one was called Star.", "Do you listen to albums in order?", [
     ["Always", "The track list is there for a reason."],
     ["Shuffle", "You read the last page of books first, don't you."],
@@ -317,7 +317,7 @@ export const CLUES: Clue[] = [
   c("txt", "crown", "We debuted with a song called \"Crown\". Later came \"Blue Hour\" and \"Good Boy Gone Bad\"."),
   c("txt", "meaning", "Our name is about five people coming together under one dream, to build a better day after today.", "What's one small thing for a better day?", [
     ["Sleep earlier", "Says a person who's still texting."],
-    ["Call a friend", "Good one. Right after this mystery."],
+    ["Go for a walk", "Good one. Right after this mystery."],
     ["Clean my room", "Later. Always later."],
   ]),
 
@@ -345,10 +345,10 @@ export const CLUES: Clue[] = [
     ["Three dots...", "That's just someone typing. But iconic."],
   ]),
 
-  c("taylor", "james", "I was named after another singer: James Taylor.", "If you were named after a musician, who?", [
-    ["A rock legend", "A leather jacket from birth."],
-    ["A pop star", "Baby's first word: the chorus."],
-    ["I like my name", "Good. Keep it."],
+  c("taylor", "farm", "As a kid I spent the holiday season on a Christmas tree farm.", "What's your perfect winter day?", [
+    ["Snow and a walk", "Big coat, red nose, worth it."],
+    ["A blanket and a film", "The blanket wins. The blanket always wins."],
+    ["Somewhere hot", "Winter, but from a distance. Clever."],
   ]),
   c("taylor", "thirteen", "The number 13 keeps turning up in my career.", "Do you have a lucky number?", [
     ["Yes", "Keep it secret. That's how the luck stays in."],
@@ -374,13 +374,13 @@ export const CLUES: Clue[] = [
   ]),
   c("billie", "grammys", "In 2020 I became the youngest person to win all four main Grammys in one year.", "Four trophies, one night. Where do you put them?", [
     ["On a shelf", "With tiny spotlights. Obviously."],
-    ["In the bathroom", "So guests find them \"by accident\"."],
-    ["My mum gets them", "She'd dust them daily."],
+    ["In the bathroom", "A very fancy toothbrush holder."],
+    ["In a box", "Humble. And very dusty."],
   ]),
-  c("billie", "ocean", "My brother wrote my first song for his own band. I sang it instead, and we put it on SoundCloud. It's called \"Ocean Eyes\".", "Would you make music with someone in your family?", [
-    ["Yes, we're a good team", "A family band! Who gets the solo?"],
-    ["We'd fight over everything", "The fights would be the best track."],
-    ["They can't sing", "Someone has to play the triangle."],
+  c("billie", "ocean", "My first song went up on SoundCloud in 2015. It's called \"Ocean Eyes\".", "Would you put a song of yours online?", [
+    ["Yes, right now", "Upload first, panic later."],
+    ["Only without my name", "A mystery artist. That fits this chat."],
+    ["Never", "Then the shower keeps your secret."],
   ]),
   c("billie", "badguy", "\"Bad Guy\" was my US number one in 2019. \"Birds of a Feather\" is mine too."),
 
@@ -406,10 +406,10 @@ export const CLUES: Clue[] = [
     ["I used to", "It's still in your hands somewhere."],
     ["Only air guitar", "World class. No tuning required."],
   ]),
-  c("gaga", "name", "My stage name comes from a Queen song.", "Which song would you take your stage name from?", [
+  c("gaga", "name", "My stage name comes from the title of an old rock song.", "Which song would you take your stage name from?", [
     ["A rock song", "Loud entrance. Smoke machine."],
     ["A sad song", "Dramatic! You walk on slowly and nobody breathes."],
-    ["A kids' song", "Baby Shark is taken."],
+    ["A kids' song", "Bold. The front row brings teddy bears."],
   ]),
   c("gaga", "monsters", "I call my fans Little Monsters.", "What kind of monster would you be?", [
     ["A friendly one", "Fluffy. Terrible at scaring people."],
@@ -436,30 +436,30 @@ export const CLUES: Clue[] = [
   c("olivia", "license", "That first single was \"Drivers License\". \"Good 4 U\" and \"Vampire\" came later."),
 
   c("dua", "books", "I run a book club.", "What do you read?", [
-    ["Novels", "You and a rainy Sunday are best friends."],
+    ["Novels", "A rainy Sunday, a blanket, chapter one."],
     ["Comics", "Pictures AND words. Efficient."],
     ["Song lyrics", "That's poetry with a beat. It counts."],
   ]),
-  c("dua", "kiss", "I made a song with a K-pop group: \"Kiss and Make Up\".", "Who should team up next?", [
-    ["K-pop with rock", "Guitars and a dance break."],
-    ["Two of my favourites", "The dream."],
-    ["Everyone, one huge song", "Forty singers, three lines each. Chaos."],
+  c("dua", "mermaid", "I played a mermaid in the Barbie film and sang \"Dance the Night\" for it.", "You're a mermaid for a day. What do you do?", [
+    ["Swim very far", "No breaks, no goggles. Lovely."],
+    ["Sing on a rock", "The classic. Mind the ships."],
+    ["Complain about the cold", "A very honest mermaid."],
   ]),
-  c("dua", "name", "My first name means \"love\" in Albanian. It was my grandmother's idea.", "What did your family nearly call you?", [
-    ["Something much worse", "Close one."],
-    ["No idea", "Ask them! There's always a story."],
-    ["Something cooler", "Use it as your stage name."],
+  c("dua", "name", "My first name means \"love\" in Albanian.", "Does your name have a meaning?", [
+    ["Yes, a nice one", "Keep it. It's a good thing to carry around."],
+    ["No idea", "Look it up! It could be \"brave\". Or \"small hill\"."],
+    ["I'd pick a new one", "Then this is your chance for a stage name."],
   ]),
   c("dua", "songs", "\"New Rules\" was my first UK number one, and \"Levitating\" was the biggest US song of 2021."),
 
-  c("sabrina", "contest", "As a kid I put singing videos on YouTube and entered a contest to find the next Miley Cyrus.", "Is there an old video of you somewhere?", [
+  c("sabrina", "contest", "As a kid I put singing videos on YouTube, and I came third in an online singing contest.", "Is there an old video of you somewhere?", [
     ["Yes, and it's hidden", "The internet never forgets. But nobody's looking."],
     ["Yes, and it's great", "As it should be."],
     ["No, thankfully", "You escaped. Live your life."],
   ]),
-  c("sabrina", "maya", "I played Maya in the TV series Girl Meets World.", "Would you rather be the lead or the funny best friend?", [
+  c("sabrina", "maya", "I played Maya in the TV series Girl Meets World.", "Would you rather be the lead or the funny one?", [
     ["The lead", "Main character walk. With soundtrack."],
-    ["The best friend", "All the best lines and none of the crying."],
+    ["The funny one", "All the best lines and none of the crying."],
     ["The one with the cool room", "The set designer's favourite."],
   ]),
   c("sabrina", "please", "My first US number one was \"Please Please Please\"."),
@@ -475,10 +475,10 @@ export const CLUES: Clue[] = [
     ["Best singing in the shower", "Great echo. Emotional performance."],
   ]),
   c("beyonce", "aoty", "I won Album of the Year in 2025."),
-  c("beyonce", "destiny", "I first got famous as the lead singer of Destiny's Child.", "Group era or solo era?", [
-    ["Group", "Harmonies and matching outfits."],
+  c("beyonce", "destiny", "I first got famous as the lead singer of a girl group.", "Would you rather be in a group or solo?", [
+    ["In a group", "Harmonies and matching outfits."],
     ["Solo", "One name, one spotlight, one wind machine."],
-    ["The reunion era", "Tissues ready before the lights go down."],
+    ["Behind the curtain", "The one who knows how the smoke machine works."],
   ]),
   c("beyonce", "songs", "\"Crazy in Love\", \"Halo\" and \"Single Ladies\" are mine."),
 
@@ -499,10 +499,10 @@ export const CLUES: Clue[] = [
   ], "Gangnam_Style"),
   c("psy", "gangnam", "That song is about the lifestyle in a part of Seoul called Gangnam.", undefined, undefined, "Gangnam_Style"),
 
-  c("boa", "brother", "I went along to an audition with my older brother, and I was the one who got discovered.", "Have you ever been the lucky extra person?", [
-    ["Yes, once", "The best stories start with \"I was just there for company\"."],
-    ["I'm the brother", "A tragic hero. Saluted."],
-    ["Not yet", "Then keep going along to things!"],
+  c("boa", "audition", "I was discovered at 11, at an audition that wasn't even mine. I had only come along.", "Have you ever been lucky by accident?", [
+    ["Yes, once", "The best stories start with \"I was just there for the snacks\"."],
+    ["All the time", "Then guess now. Go on."],
+    ["Not yet", "Keep going along to things!"],
   ]),
   c("boa", "thirteen", "I was 13 when my first album came out.", "What were you doing at 13?", [
     ["School and sleeping", "Two full-time jobs."],
@@ -516,31 +516,35 @@ export const CLUES: Clue[] = [
   ]),
   c("boa", "queen", "I'm often called the Queen of K-pop. \"No. 1\" and \"Only One\" are two of my songs."),
 
-  c("coldplay", "starfish", "Two of us met in our first week at university. We were once called Starfish.", "How did you meet your best friend?", [
-    ["At school", "Same table, same bad jokes, and now it's forever."],
-    ["Online", "A modern classic. It counts just as much."],
-    ["Still looking", "They're out there."],
+  c("coldplay", "starfish", "We used to be called Big Fat Noises. And Starfish.", "Which name would you have kept?", [
+    ["Big Fat Noises", "The posters would have been wonderful."],
+    ["Starfish", "Calm, salty, five arms. Good for a drummer."],
+    ["Neither", "Sensible. The new one worked out fine."],
   ]),
   c("coldplay", "wristbands", "Glowing wristbands at concerts? We were the first artists to use them in our shows.", "Lights in the crowd: magic or distracting?", [
     ["Magic", "Fifty thousand little lights. Hard to argue."],
     ["Distracting", "Fair. Eyes on the stage."],
     ["I want to keep the wristband", "It'll live in a drawer forever."],
   ]),
-  c("coldplay", "universe", "We made \"My Universe\" with BTS, and it went straight to number one in the US."),
+  c("coldplay", "glasto", "We've headlined Glastonbury five times. That's the record.", "Would you camp at a festival?", [
+    ["Yes, mud and all", "Boots on. You're ready."],
+    ["Only with a real bed", "So, a hotel. That's allowed."],
+    ["I'd watch from home", "Dry socks, great sound. No shame."],
+  ]),
   c("coldplay", "songs", "\"Yellow\" and \"Viva la Vida\" are ours."),
 
-  c("bruno", "nickname", "My dad gave me my nickname when I was two, after a wrestler.", "Do you have a nickname from when you were little?", [
+  c("bruno", "nickname", "I've had my nickname since I was two.", "Do you have a nickname from when you were little?", [
     ["Yes, and it's awful", "Those are the ones that stick."],
     ["Yes, a cute one", "Keep it. Cute ones are rare."],
     ["No", "An open position, then."],
   ]),
-  c("bruno", "elvis", "As a little kid in Hawaii I performed on stage as Elvis.", "Who would you dress up as?", [
-    ["A pop star", "Glitter budget: unlimited."],
-    ["A superhero", "Cape logistics are tricky, but go for it."],
-    ["A sandwich", "Warm, comfortable, funny. Ten out of ten."],
+  c("bruno", "four", "At four I was already on stage in Hawaii, five days a week.", "What could you do five days a week?", [
+    ["Sing", "Then your neighbours have a season ticket."],
+    ["Sleep in", "A dream schedule. Literally."],
+    ["Eat pizza", "A strong and simple plan."],
   ]),
-  c("bruno", "apt", "I sang \"APT.\" with a K-pop star in 2024.", undefined, undefined, "APT._(song)"),
-  c("bruno", "songs", "\"Just the Way You Are\" is mine. So is \"Uptown Funk\", with Mark Ronson."),
+  c("bruno", "halftime", "I headlined the Super Bowl halftime show in 2014."),
+  c("bruno", "songs", "\"Just the Way You Are\" is mine. So is \"Locked Out of Heaven\"."),
 
   c("ed", "thrones", "I popped up in an episode of Game of Thrones in 2017.", "Which show would you sneak into for one scene?", [
     ["A fantasy one", "Third villager from the left. A star is born."],
@@ -569,24 +573,28 @@ export const CLUES: Clue[] = [
     ["In a team", "More ideas, more biscuits."],
     ["Alone, near people", "The café method. A real thing."],
   ]),
-  c("harry", "group", "That group was One Direction."),
+  c("harry", "vogue", "In 2020 I was the first man to be on the cover of Vogue on his own.", "You're on a magazine cover. What are you wearing?", [
+    ["Something very sparkly", "The camera needs sunglasses."],
+    ["My oldest jumper", "Comfort is a look."],
+    ["A huge hat", "Nobody behind you can see. Iconic."],
+  ]),
   c("harry", "asitwas", "\"As It Was\" was number one in the US for 15 weeks. \"Watermelon Sugar\" is mine too.", "What's the longest you've been stuck on one song?", [
     ["A whole summer", "And now it smells like sunscreen."],
     ["One day", "A quick, intense friendship."],
     ["I'm stuck right now", "It'll let you go when it's ready."],
   ]),
 
-  c("adele", "myspace", "A friend put my demo on Myspace before my first album came out.", "Do you have a friend who pushes you like that?", [
-    ["Yes", "Tell them thank you."],
-    ["I'm that friend", "The world needs you. Keep pressing upload."],
-    ["I push myself", "That's a skill too."],
+  c("adele", "myspace", "My demo was up on Myspace before my first album came out.", "Do you show people the things you make?", [
+    ["Right away", "Still wet paint. Brave."],
+    ["Only when it's perfect", "So, in about nine years."],
+    ["I keep them in a drawer", "A very talented drawer."],
   ]),
   c("adele", "nineteen", "My first album has a number for a name: my age when I wrote many of the songs.", "If this year of your life was an album, what's it called?", [
     ["Something hopeful", "Track one is birdsong."],
     ["Something tired", "Deluxe edition: Still Tired."],
     ["Just the number", "Clean. Easy to file."],
   ]),
-  c("adele", "skyfall", "I won an Oscar for a James Bond song."),
+  c("adele", "skyfall", "I won an Oscar for a film song. It's called \"Skyfall\"."),
   c("adele", "songs", "\"Rolling in the Deep\", \"Someone like You\" and \"Hello\" are mine."),
 ];
 

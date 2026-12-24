@@ -59,7 +59,7 @@ export interface Chat {
 }
 
 export interface Save {
-  v: 2;
+  v: 3;
   mem: Memory;
   /** Stars still to come, last one first. */
   deck: string[];

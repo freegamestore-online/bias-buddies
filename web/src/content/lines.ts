@@ -9,7 +9,7 @@ export const HELLO = [
   "Knock knock. You don't get to know who's there. Yet.",
   "Hey! Guess who. Really, that's the whole game.",
 ];
-export const HELLO_AGAIN = ["Hi, {nick}! New chat, new mystery.", "Hello, {nick}! Someone else is texting now. Guess who?", "Back for another one, {nick}? Good. This one's different."];
+export const HELLO_AGAIN = ["Hi, {nick}! New chat, new mystery.", "Hello, {nick}! No name in here, only clues. Guess who?", "Back for another one, {nick}? Good. Same rules, new clues."];
 export const NICE_TRY = ["Nice try! That's for you to work out.", "Ha! Too easy. You'll have to earn it.", "Not telling. But every answer in here is a clue."];
 export const ASK_NICK = ["First things first: what should you be called in here?", "One name in this chat has to be known. What's yours?"];
 export const GOT_NICK = ["{nick}! Got it. Only one of the names in this chat is a secret now.", "Welcome, {nick}. Now for the harder name."];
@@ -20,7 +20,7 @@ export const RECALLS = ["You said {recall}. Remembered! Now, back to the mystery
 export const FIRST_CLUE = ["Here's the first one.", "Okay, listen closely.", "First clue, coming up."];
 export const EASY = ["All right, an easier one.", "This one should help.", "Okay, a big hint."];
 export const LAST_CLUE = ["And that was the last clue. Time to guess!", "No clues left. It's all in this chat now."];
-export const WRONG = ["No, that's not it.", "Good guess, but no.", "Not this time.", "Someone else, but keep going."];
+export const WRONG = ["No, that's not it.", "Good guess, but no.", "Not this time.", "Not the right name, but keep going."];
 export const RIGHT = ["Yes! That's the one, {nick}!", "Correct! Mystery solved, {nick}.", "You got it, {nick}!"];
 export const GAVE_UP = ["Okay, here's the answer.", "No shame in that. Here it comes."];
 export const NUDGES = ["Still guessing?", "Psst. There's a mystery waiting in here.", "Need another clue?"];
