@@ -35,9 +35,9 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: "APPNAME",
-        short_name: "APPNAME",
-        description: "APPNAME — free forever",
+        name: "Bias Buddies",
+        short_name: "Bias Buddies",
+        description: "Bias Buddies — free forever",
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",

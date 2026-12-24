@@ -1,5 +1,5 @@
 {
-  "name": "@APPNAME/web",
+  "name": "@bias-buddies/web",
   "private": true,
   "type": "module",
   "scripts": {
