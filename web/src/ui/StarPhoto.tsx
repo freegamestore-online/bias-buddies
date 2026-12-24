@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { commonsImage, type Star } from "../content/stars";
+import { photoPath } from "../content/photos";
+import type { Star } from "../content/stars";
 
 const TINTS = ["from-fuchsia-600 to-indigo-700", "from-rose-600 to-orange-600", "from-sky-600 to-violet-700", "from-emerald-600 to-cyan-700"];
 
@@ -10,7 +11,7 @@ export function StarPhoto({ star, className }: { star: Star; className: string }
   if (photo && !broken) {
     return (
       <img
-        src={commonsImage(photo.file)}
+        src={photoPath(star)}
         alt={star.name}
         loading="lazy"
         draggable={false}
